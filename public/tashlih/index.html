@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مسابقة التشليح</title>
+<meta name="description" content="مسابقة التشليح: جاوب، اشترِ سيارة، وأصلح أعطالها قبل الكل">
+<meta name="theme-color" content="#16120e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marhey:wght@500;700&family=Tajawal:wght@400;700;800&family=Bungee&display=swap">
+<style>
+:root{
+  --bg:#16120e;--bg2:#211b15;--bg3:#2c241c;--line:#4a3d2f;
+  --hz:#ffc21a;--hz2:#ff7a1a;--rust:#b5562b;--steel:#a9b3bd;--cream:#fff3dd;--mute:#b8a892;
+  --ok:#3ddc84;--x:#ff4d4d;
+  --t1:#ff8a1f;--t2:#2fb6ff;--t3:#48e07a;--t4:#c77dff;--t5:#ff5d8f;--t6:#ffe14d;
+  --display:'Marhey','Tajawal',system-ui,sans-serif;
+  --body:'Tajawal',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  --num:'Bungee','Tajawal',ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%;margin:0}
+body{background:var(--bg);color:var(--cream);font-family:var(--body);font-size:16px;line-height:1.6;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;transform:translateZ(0);
+  background:radial-gradient(ellipse 70% 40% at 50% -10%,#5a3a12 0%,transparent 70%),radial-gradient(ellipse 50% 50% at 100% 110%,#4a1f10 0%,transparent 70%),
+  repeating-linear-gradient(135deg,#ffffff05 0 2px,transparent 2px 9px),var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{opacity:.38;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--hz);outline-offset:2px}
+input,select{font:inherit;color:var(--cream);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.wrap{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.hzline{height:10px;border-radius:4px;background:repeating-linear-gradient(-45deg,var(--hz) 0 14px,#1a1410 14px 28px)}
+.tbtn{border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:14px;color:var(--mute);background:var(--bg2)}
+.tbtn:hover{color:var(--cream);border-color:var(--mute)}
+.tbtn.on{background:var(--hz);color:#1a1410;border-color:var(--hz);font-weight:800}
+.b{border-radius:12px;padding:10px 14px;font-weight:800;background:var(--bg3);border:1px solid var(--line);font-size:15px;line-height:1.3}
+.b.go{background:var(--hz);color:#1a1410;border-color:#c99400}
+.b.ok{background:var(--ok);color:#06240f;border-color:#21a35d}
+.b.no{background:var(--x);color:#2a0505;border-color:#b02525}
+.b.or{background:var(--hz2);color:#2a1200;border-color:#b85410}
+.b.sm{padding:6px 10px;font-size:13px;border-radius:10px}
+.b.hot{background:var(--x);color:#fff}
+.note{font-size:13px;color:var(--mute);margin:0}
+.conn{font-size:13px;color:var(--mute)}.conn.ok{color:var(--ok)}.conn.bad{color:var(--x)}
+.tc1{--tc:var(--t1)}.tc2{--tc:var(--t2)}.tc3{--tc:var(--t3)}.tc4{--tc:var(--t4)}.tc5{--tc:var(--t5)}.tc6{--tc:var(--t6)}
+
+/* ---------- gate ---------- */
+.gate{min-height:100vh;display:grid;place-items:center;padding-block:28px}
+.gate-in{max-width:840px;width:100%;display:grid;gap:22px;text-align:center}
+.logo{font-family:var(--display);font-weight:700;font-size:clamp(54px,12vw,120px);line-height:1.35;margin:0;color:var(--hz);text-shadow:0 4px 0 #8a5a00,0 10px 34px #ffc21a44;transform:rotate(-3deg)}
+.logo small{display:block;font-size:.32em;color:var(--cream);text-shadow:none;transform:rotate(1deg)}
+.logo-sub{font-family:var(--display);font-size:clamp(18px,3vw,26px);color:var(--cream);margin:0}
+.gate p{color:var(--mute);margin:0 auto;max-width:56ch}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.choice{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px;text-align:right;display:grid;gap:4px;transition:transform .15s,border-color .15s}
+.choice:hover{transform:translateY(-3px);border-color:var(--hz)}
+.choice strong{font-family:var(--display);font-size:26px;font-weight:700;line-height:1.3}
+.choice span{color:var(--mute);font-size:14px}
+.choice .ico{font-family:var(--num);font-size:12px;color:var(--hz);letter-spacing:.1em}
+.hostcard{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;gap:8px;text-align:right}
+.hostcard label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.hostcard input{direction:ltr;text-align:center;font-size:20px;font-family:var(--num)}
+.jrow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.hm{font-size:13px;color:var(--mute);margin:0}
+.share{display:grid;grid-template-columns:auto 1fr;gap:16px;text-align:right;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:16px}
+.qrbox{display:grid;justify-items:center;gap:4px;text-align:center}
+#qrP{background:#fff3dd;padding:10px;border-radius:12px;line-height:0}
+.qrbox b{font-family:var(--display);font-size:18px}.qrbox span{font-size:13px;color:var(--mute)}
+.links{display:grid;gap:8px;min-width:0;align-content:start}
+.lk{display:grid;grid-template-columns:110px 1fr auto;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.lk b{font-size:14px}.lk.host b{color:var(--hz)}
+.lk .u{direction:ltr;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+@media (max-width:640px){.share{grid-template-columns:1fr}.lk{grid-template-columns:1fr auto}.lk .u{grid-column:1 / -1;grid-row:2}.jrow{grid-template-columns:1fr 1fr}.jrow .tbtn{grid-column:1 / -1}}
+
+/* ---------- shared bits ---------- */
+.car{background:linear-gradient(180deg,var(--bg3),var(--bg2));border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:2px;position:relative;overflow:hidden}
+.car .emo{font-size:34px;line-height:1.1}
+.car .nm{font-family:var(--display);font-weight:700;font-size:19px;line-height:1.3}
+.car .pr{font-family:var(--num);color:var(--hz);font-size:16px}
+.car.sold{border-color:var(--tc);opacity:.92}
+.car.sold::after{content:attr(data-own);position:absolute;top:10px;inset-inline-start:-34px;transform:rotate(-35deg);background:var(--tc);color:#120c06;font-weight:800;font-size:12px;padding:2px 40px}
+.flt{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px;padding:4px 8px;border-radius:8px;background:#0005;border:1px solid var(--line)}
+.flt.fx{text-decoration:line-through;color:var(--ok);border-color:#21a35d55}
+.flt.hid{color:var(--mute);border-style:dashed;justify-content:center}
+.money{font-family:var(--num);font-variant-numeric:tabular-nums}
+.money::after{content:" ريال";font-family:var(--body);font-size:.55em;color:var(--mute);font-weight:700}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{background:var(--bg3);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font-weight:800;text-align:center}
+.opt.right{background:var(--ok);color:#06240f;border-color:var(--ok)}
+.timer{font-family:var(--num);color:var(--hz)}.timer.low{color:var(--x)}
+
+/* ---------- screen ---------- */
+.scr{min-height:100vh;display:grid;grid-template-rows:auto auto 1fr auto;gap:12px;padding-block:12px 16px}
+.hud{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:700;font-size:clamp(28px,3vw,46px);color:var(--hz);line-height:1.2;text-shadow:0 3px 0 #8a5a00;transform:rotate(-2deg)}
+.hud .sp{flex:1}
+.sgrid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;min-height:0}
+@media (max-width:900px){.sgrid{grid-template-columns:1fr}}
+.qpanel{background:linear-gradient(180deg,#2a2016,#1a140f);border:3px solid #6b4a12;border-radius:24px;padding:22px;display:grid;gap:14px;align-content:start;box-shadow:0 0 0 6px #120d08,0 20px 50px #0008}
+.qmeta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+.pill{border-radius:99px;padding:3px 14px;font-size:15px;font-weight:800;background:var(--bg3);border:1px solid var(--line)}
+.pill.hz{background:var(--hz);color:#1a1410;border-color:var(--hz)}
+.pill.half{background:var(--hz2);color:#2a1200;border-color:var(--hz2)}
+.pill.team{background:var(--tc);color:#120c06;border-color:var(--tc)}
+.qtext{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.6vw,58px);line-height:1.35;margin:0;text-align:center;text-wrap:balance}
+.qpanel .opts .opt{font-size:clamp(18px,2vw,30px)}
+.qans{text-align:center;font-family:var(--display);font-size:clamp(22px,2.4vw,38px);color:var(--ok)}
+.qwait{text-align:center;color:var(--mute);font-family:var(--display);font-size:clamp(22px,2.4vw,36px)}
+.bigt{font-size:clamp(40px,5vw,80px);text-align:center;line-height:1}
+.standing{display:grid;gap:10px;align-content:start}
+.tcard{background:var(--bg2);border:2px solid var(--line);border-inline-start:8px solid var(--tc);border-radius:16px;padding:10px 14px;display:grid;gap:6px}
+.tcard.turn{border-color:var(--tc);box-shadow:0 0 0 3px var(--tc),0 0 26px color-mix(in srgb,var(--tc) 45%,transparent)}
+.tcard .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tcard .tn{font-family:var(--display);font-weight:700;font-size:clamp(18px,1.8vw,28px);color:var(--tc)}
+.tcard .tb{font-size:clamp(20px,2vw,32px)}
+.tcar{font-size:15px;color:var(--mute)}
+.prog{display:flex;gap:4px;flex-wrap:wrap}
+.prog i{width:22px;height:10px;border-radius:3px;background:#0006;border:1px solid var(--line)}
+.prog i.f{background:var(--ok);border-color:var(--ok)}.prog i.r{background:var(--x);border-color:var(--x)}
+.prog i.q{background:repeating-linear-gradient(-45deg,#ffffff22 0 3px,transparent 3px 6px)}
+.market{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mtitle{font-family:var(--display);font-size:22px;margin:0;color:var(--hz)}
+
+/* ---------- control ---------- */
+.ctl{max-width:920px;margin:0 auto;padding-block:10px 80px;display:grid;gap:12px}
+.ctop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctop .brand{font-size:28px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:3;background:var(--bg);padding-block:6px}
+.sec{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:10px}
+.sec h3{margin:0;font-family:var(--display);font-size:20px;color:var(--hz)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ans{background:#3ddc8418;border:1px dashed var(--ok);border-radius:12px;padding:8px 12px;font-weight:800;color:var(--ok)}
+.cq{font-family:var(--display);font-size:22px;line-height:1.4}
+.tbox{border:1px solid var(--line);border-inline-start:6px solid var(--tc);border-radius:14px;padding:10px;display:grid;gap:8px;background:var(--bg)}
+.tbox .tn{font-family:var(--display);font-weight:700;color:var(--tc);font-size:20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.mk{display:grid;gap:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chipb{border-radius:99px;padding:4px 12px;font-size:13px;font-weight:800;border:2px solid var(--tc);color:var(--tc)}
+.chipb:not(:disabled):hover{background:var(--tc);color:#120c06}
+.secret{font-size:13px;color:var(--mute);background:#0004;border-radius:8px;padding:4px 8px}
+.ed{display:grid;gap:8px;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg)}
+.ed .r3{display:grid;grid-template-columns:70px 1fr 110px;gap:6px}
+.ed .r2{display:grid;grid-template-columns:1fr 110px auto;gap:6px}
+.ed .q4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ed input.n{direction:ltr;text-align:center}
+.lbl{font-size:13px;color:var(--mute)}
+.setg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.setg label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.winbar{background:linear-gradient(90deg,var(--hz),var(--hz2));color:#1a1410;border-radius:16px;padding:14px;font-family:var(--display);font-size:24px;text-align:center}
+
+/* ---------- team phone ---------- */
+.tm{max-width:560px;margin:0 auto;padding-block:12px 70px;display:grid;gap:12px}
+.thead{background:var(--bg2);border:2px solid var(--tc);border-radius:20px;padding:14px;text-align:center;display:grid;gap:2px}
+.thead .tn{font-family:var(--display);font-weight:700;font-size:28px;color:var(--tc);line-height:1.3}
+.thead .tb{font-size:44px;line-height:1.2}
+.pick{display:grid;gap:10px}
+.pick button{border:2px solid var(--tc);border-radius:16px;padding:16px;font-family:var(--display);font-size:24px;font-weight:700;color:var(--tc);background:var(--bg2)}
+.buzz{width:min(78vw,300px);aspect-ratio:1;border-radius:50%;margin:6px auto;display:grid;place-items:center;font-family:var(--display);font-size:42px;font-weight:700;color:#fff;
+  background:radial-gradient(circle at 35% 30%,#ff8a8a,#e01b1b 55%,#8a0b0b);border:8px solid #3a0a0a;box-shadow:0 12px 0 #5a0808,0 18px 40px #000a;animation:pul 1.2s ease-in-out infinite}
+.buzz:active{transform:translateY(8px);box-shadow:0 4px 0 #5a0808}
+@keyframes pul{50%{filter:brightness(1.15)}}
+.tq{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;text-align:center}
+.tq .qtext{font-size:24px}
+.yourturn{background:var(--tc);color:#120c06;border-radius:14px;padding:10px;font-family:var(--display);font-size:24px;font-weight:700}
+
+/* ---------- fx & host login ---------- */
+#fx{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:50}
+.fxc{pointer-events:none;background:linear-gradient(180deg,#2e2418,#1a140f);border:4px solid var(--fxc,var(--hz));border-radius:26px;padding:22px 30px;text-align:center;max-width:min(92vw,900px);
+  box-shadow:0 0 0 8px #0009,0 30px 80px #000c;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+.fxc .e{font-size:clamp(50px,8vw,110px);line-height:1.1}
+.fxc .t{font-family:var(--display);font-weight:700;font-size:clamp(26px,4.4vw,64px);line-height:1.3;color:var(--fxc,var(--hz))}
+.fxc .s{font-size:clamp(17px,2.2vw,32px);font-weight:800}
+.fxc.out{animation:fade .35s ease forwards}
+.ctlfx .fxc{transform:scale(.6)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@keyframes fade{to{opacity:0;transform:scale(.9)}}
+.winov{position:fixed;inset:0;z-index:40;background:#0b0805ee;display:grid;place-items:center;text-align:center;padding:20px}
+.winov .w1{font-family:var(--display);font-size:clamp(26px,4vw,52px);color:var(--cream)}
+.winov .w2{font-family:var(--display);font-weight:700;font-size:clamp(60px,12vw,180px);line-height:1.2;color:var(--tc);text-shadow:0 6px 0 #0008,0 0 60px var(--tc)}
+.winov .w3{font-size:clamp(18px,2.4vw,32px);color:var(--mute)}
+.rank{display:grid;gap:8px;margin-top:16px;min-width:min(90vw,560px)}
+.rank div{display:flex;justify-content:space-between;gap:12px;background:var(--bg2);border-inline-start:8px solid var(--tc);border-radius:12px;padding:8px 14px;font-size:clamp(16px,2vw,26px);font-weight:800}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
+#hostLogin{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));inset-inline-end:12px;z-index:30}
+.hl-btn{border:1px solid var(--line);background:var(--bg2);border-radius:99px;padding:6px 12px;font-size:13px;color:var(--mute)}
+.hl-box{position:absolute;bottom:44px;inset-inline-end:0;width:250px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px}
+.hl-box span{font-size:12px;color:var(--mute)}.hl-row{display:flex;gap:6px}
+.hl-row button{flex:1;border:1px solid var(--line);border-radius:10px;padding:6px}.hl-go{background:var(--hz)!important;color:#1a1410}
+#hlmsg{margin:0;font-size:12px;color:var(--x)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head><body>
+<div id="app" dir="rtl" lang="ar"></div>
+<div id="fx" dir="rtl"></div>
+<canvas id="confetti" hidden></canvas>
+<script>
+/* ================= DEFAULT CONTENT ================= */
+/* كل سيارة: سعرها + أعطالها = 6000 ريال (12 إجابة كاملة) حتى تكون عادلة، والفرق في توزيع المبلغ فقط */
+const DEF_CARS=[
+ {name:'كامري 2012',emo:'🚗',price:2000,f:[['الرديتر',1000],['الكفرات',1500],['البطارية',500],['المكيف',1000]]},
+ {name:'كابرس 2005',emo:'🚘',price:1500,f:[['المكينة',2500],['القير',1500],['الصدام',500]]},
+ {name:'هايلكس 2010',emo:'🛻',price:2500,f:[['الكلتش',1000],['الأنوار',500],['الفرامل',1500],['الزجاج الأمامي',500]]},
+ {name:'لاندكروزر 2008',emo:'🚙',price:4000,f:[['الدفرنس',1500],['السلف',500]]},
+ {name:'أكورد 2014',emo:'🚗',price:3000,f:[['الكمبيوتر',1500],['المساحات',500],['البوية',1000]]},
+ {name:'سوناتا 2011',emo:'🚘',price:1000,f:[['المكينة',2000],['القير',1500],['الكفرات',1000],['الرديتر',500]]},
+ {name:'يوكن 2009',emo:'🚐',price:3500,f:[['الدينمو',1000],['المكيف',1500]]},
+ {name:'باترول 2007',emo:'🚙',price:2500,f:[['العادم',500],['الفرامل',1000],['البطارية',500],['المقصات',1500]]}
+];
+/* سؤال، الإجابة، ثلاثة خيارات خاطئة */
+const DEF_QS=[
+ ['ما عاصمة اليابان؟','طوكيو',['أوساكا','كيوتو','سيول']],
+ ['كم عدد أركان الإسلام؟','5',['4','6','7']],
+ ['ما أكبر كوكب في المجموعة الشمسية؟','المشتري',['زحل','الأرض','نبتون']],
+ ['في أي عام أُعلن توحيد المملكة العربية السعودية؟','1932',['1902','1945','1925']],
+ ['كم عدد سور القرآن الكريم؟','114',['110','120','99']],
+ ['ما أسرع حيوان بري؟','الفهد',['الأسد','الحصان','الغزال']],
+ ['ما العملة الرسمية لليابان؟','الين',['اليوان','الوون','الروبية']],
+ ['كم عدد قارات العالم؟','7',['5','6','8']],
+ ['من أول الخلفاء الراشدين؟','أبو بكر الصديق',['عمر بن الخطاب','عثمان بن عفان','علي بن أبي طالب']],
+ ['ما أكبر محيط في العالم؟','المحيط الهادئ',['المحيط الأطلسي','المحيط الهندي','المحيط المتجمد الشمالي']],
+ ['ما الغاز الذي تمتصه النباتات لصنع غذائها؟','ثاني أكسيد الكربون',['الأكسجين','النيتروجين','الهيدروجين']],
+ ['كم عدد لاعبي فريق كرة القدم داخل الملعب؟','11',['9','10','12']],
+ ['ما عاصمة أستراليا؟','كانبرا',['سيدني','ملبورن','بيرث']],
+ ['ما أصغر دولة في العالم مساحة؟','الفاتيكان',['موناكو','البحرين','مالطا']],
+ ['كم عدد أيام السنة الكبيسة؟','366',['365','364','367']],
+ ['ما أعلى قمة جبلية في العالم؟','إيفرست',['كليمنجارو','مون بلان','أكونكاغوا']],
+ ['ما الكوكب الملقب بالكوكب الأحمر؟','المريخ',['الزهرة','عطارد','زحل']],
+ ['كم عدد أضلاع الشكل السداسي؟','6',['5','7','8']],
+ ['ما أكبر صحراء حارة في العالم؟','الصحراء الكبرى',['الربع الخالي','كالاهاري','النفود']],
+ ['ما عاصمة كندا؟','أوتاوا',['تورونتو','مونتريال','فانكوفر']],
+ ['ما العضو الذي يضخ الدم في الجسم؟','القلب',['الكبد','الرئة','الكلية']],
+ ['كم عدد الكروموسومات في خلية الإنسان؟','46',['23','44','48']],
+ ['ما أقرب كوكب إلى الشمس؟','عطارد',['الزهرة','المريخ','الأرض']],
+ ['ما اللغة الرسمية في البرازيل؟','البرتغالية',['الإسبانية','الإنجليزية','الفرنسية']],
+ ['في أي سنة هجرية كانت غزوة بدر؟','الثانية',['الأولى','الثالثة','الخامسة']],
+ ['كم عدد ركعات فريضة الفجر؟','2',['3','4','1']],
+ ['ما أطول سورة في القرآن الكريم؟','البقرة',['آل عمران','النساء','المائدة']],
+ ['ما أصلب مادة في الطبيعة؟','الألماس',['الحديد','الذهب','الكوارتز']],
+ ['كم عدد ألوان قوس قزح؟','7',['5','6','8']],
+ ['ما عاصمة تركيا؟','أنقرة',['إسطنبول','إزمير','بورصة']],
+ ['ما الحيوان الملقب بسفينة الصحراء؟','الجمل',['الحصان','الفيل','الحمار']],
+ ['في أي دولة يقع برج إيفل؟','فرنسا',['إيطاليا','إسبانيا','بلجيكا']],
+ ['كم دقيقة في اليوم الواحد؟','1440',['1240','1400','1600']],
+ ['ما أكبر دولة عربية مساحة؟','الجزائر',['السعودية','السودان','ليبيا']],
+ ['ما أكبر دولة في العالم مساحة؟','روسيا',['كندا','الصين','الولايات المتحدة']],
+ ['ما عاصمة المغرب؟','الرباط',['الدار البيضاء','مراكش','فاس']],
+ ['من النبي الملقب بكليم الله؟','موسى عليه السلام',['إبراهيم عليه السلام','عيسى عليه السلام','نوح عليه السلام']],
+ ['ما أكبر عضو في جسم الإنسان؟','الجلد',['الكبد','الأمعاء','الرئة']],
+ ['كم عدد أسنان الإنسان البالغ؟','32',['28','30','36']],
+ ['ما الفيتامين الذي يصنعه الجسم عند التعرض للشمس؟','فيتامين د',['فيتامين أ','فيتامين ج','فيتامين ب12']],
+ ['كم درجة غليان الماء عند مستوى سطح البحر؟','100 درجة مئوية',['90 درجة مئوية','80 درجة مئوية','120 درجة مئوية']],
+ ['ما الطائر الذي لا يطير ويركض بسرعة كبيرة؟','النعامة',['الصقر','الحمامة','الببغاء']],
+ ['ما عاصمة الإمارات العربية المتحدة؟','أبوظبي',['دبي','الشارقة','العين']],
+ ['ما البحر الذي يفصل بين السعودية ومصر؟','البحر الأحمر',['بحر العرب','البحر المتوسط','البحر الميت']],
+ ['من النبي الذي رفع قواعد الكعبة مع ابنه إسماعيل؟','إبراهيم عليه السلام',['نوح عليه السلام','موسى عليه السلام','يعقوب عليه السلام']],
+ ['ما أول شهر في السنة الهجرية؟','محرم',['رمضان','صفر','شوال']],
+ ['ما أكبر حيوان على وجه الأرض؟','الحوت الأزرق',['الفيل الأفريقي','القرش الأبيض','الزرافة']],
+ ['ما المعدن الذي يكون سائلًا في درجة حرارة الغرفة؟','الزئبق',['الرصاص','الألمنيوم','النحاس']],
+ ['ما عاصمة إيطاليا؟','روما',['ميلانو','نابولي','البندقية']],
+ ['في أي مدينة يقع برج خليفة؟','دبي',['أبوظبي','الدوحة','الرياض']],
+ ['كم عدد لاعبي فريق كرة السلة داخل الملعب؟','5',['6','7','4']],
+ ['ما أصغر وحدة بنائية في جسم الكائن الحي؟','الخلية',['الذرة','النسيج','العضو']],
+ ['ما الجهاز الذي يقيس الضغط الجوي؟','البارومتر',['الترمومتر','الهيغرومتر','الأنيمومتر']],
+ ['كم عدد أجزاء القرآن الكريم؟','30',['60','20','40']],
+ ['من أول مؤذن في الإسلام؟','بلال بن رباح',['عبد الله بن أم مكتوم','أبو محذورة','سلمان الفارسي']],
+ ['ما عاصمة ألمانيا؟','برلين',['ميونخ','فرانكفورت','هامبورغ']],
+ ['كم عدد أرجل العنكبوت؟','8',['6','10','4']],
+ ['ما عاصمة البرازيل؟','برازيليا',['ريو دي جانيرو','ساو باولو','سلفادور']],
+ ['ما الغاز الأكثر وجودًا في الهواء؟','النيتروجين',['الأكسجين','ثاني أكسيد الكربون','الأرغون']],
+ ['من مؤلف كتاب «القانون في الطب»؟','ابن سينا',['الرازي','ابن النفيس','الزهراوي']],
+ ['ما أكبر جزيرة في العالم؟','جرينلاند',['مدغشقر','بورنيو','سومطرة']],
+ ['ما عاصمة إسبانيا؟','مدريد',['برشلونة','إشبيلية','فالنسيا']],
+ ['كم عدد أشواط الطواف حول الكعبة؟','7',['5','3','9']],
+ ['ما الكوكب المشهور بحلقاته الواضحة؟','زحل',['المشتري','أورانوس','المريخ']],
+ ['ما وحدة قياس شدة التيار الكهربائي؟','الأمبير',['الفولت','الواط','الأوم']],
+ ['في أي قارة تقع مصر؟','أفريقيا',['آسيا','أوروبا','أمريكا الجنوبية']],
+ ['ما عاصمة اليونان؟','أثينا',['إسبرطة','سالونيك','كريت']],
+ ['ما أطول عظمة في جسم الإنسان؟','عظمة الفخذ',['عظمة الساق','عظمة العضد','عظمة الترقوة']],
+ ['ما عاصمة مصر؟','القاهرة',['الإسكندرية','الجيزة','أسوان']],
+ ['كم عدد الصلوات المفروضة في اليوم؟','5',['3','4','6']]
+];
+const TCLS=i=>'tc'+(i+1);
+const DEFN=['الصقور','النمور','الذيبان','الفهود','النسور','الأسود'];
+
+/* ================= HELPERS ================= */
+const CID=Math.random().toString(36).slice(2,10);
+const rid=()=>Math.random().toString(36).slice(2,10);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const hsh=x=>{let h=5381;for(const c of String(x))h=((h<<5)+h+c.charCodeAt(0))|0;return (h>>>0).toString(36)};
+const toEn=x=>String(x||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const cleanPw=x=>toEn(x).replace(/[^A-Za-z0-9]/g,'').slice(0,24);
+const numv=(x,d)=>{const v=parseInt(toEn(x).replace(/[^0-9-]/g,''),10);return isNaN(v)?d:v};
+/* تشفير بسيط لبيانات المقدم (الأعطال والإجابات) بكلمة مروره، حتى ما تظهر للمتسابقين */
+function ks(seed){let h=2166136261;for(const c of seed){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h=h|1;return()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return h&255}}
+function enc(obj,key){const b=new TextEncoder().encode(JSON.stringify(obj));const r=ks('tsh:'+key);let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]^r());return btoa(s)}
+function dec(str,key){try{const s=atob(str);const r=ks('tsh:'+key);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)^r();return JSON.parse(new TextDecoder().decode(b))}catch(e){return null}}
+
+/* ================= ROOM ================= */
+const QSP=new URLSearchParams(location.search);
+let ROOMC=(QSP.get('r')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+let HK=cleanPw(QSP.get('k'));let BADKEY=false;
+let ROUTE=(location.hash||'').replace('#','');
+let PLAYER_LOCK=false;try{PLAYER_LOCK=!!ROOMC&&!HK&&(ROUTE==='team'||sessionStorage.getItem('tsh-play-'+ROOMC)==='1');if(PLAYER_LOCK)sessionStorage.setItem('tsh-play-'+ROOMC,'1')}catch(e){PLAYER_LOCK=!!ROOMC&&!HK&&ROUTE==='team'}
+try{if(ROOMC){if(HK)localStorage.setItem('tsh-k-'+ROOMC,HK);else if(!PLAYER_LOCK)HK=localStorage.getItem('tsh-k-'+ROOMC)||''}}catch(e){}
+if(PLAYER_LOCK){ROUTE='team';try{history.replaceState(null,'','#team')}catch(e){}}
+let IS_OWNER=ROOMC?!!HK:null;
+const SK=k=>'tsh-'+k+'-'+ROOMC;
+let MYT=null;try{const v=localStorage.getItem(SK('t'));if(v!==null&&v!==''&&+v>=0&&+v<6)MYT=+v}catch(e){}
+try{if(IS_OWNER)localStorage.setItem('tsh-last',ROOMC)}catch(e){}
+
+/* ================= SECRET (host only) ================= */
+function defSec(){return{v:1,cars:DEF_CARS.map(c=>({name:c.name,emo:c.emo,price:c.price,f:c.f.map(x=>({n:x[0],c:x[1]}))})),
+  qs:DEF_QS.map(q=>({q:q[0],a:q[1],o:q[2].slice()})),order:[],sentAt:0}}
+let C=null;
+if(IS_OWNER){try{const l=JSON.parse(localStorage.getItem(SK('sec'))||'null');if(l&&l.v===1)C=l}catch(e){}if(!C)C=defSec()}
+function ensureOrder(){if(!C.order||C.order.length!==C.qs.length||C.order.some(i=>i>=C.qs.length))C.order=shuffle(C.qs.map((_,i)=>i))}
+if(C)ensureOrder();
+
+/* ================= PUBLIC STATE ================= */
+const CFG=(st=S)=>Object.assign({qp:500,hp:250,mode:'fast',reveal:'step',sell:50,time:30,start:0},st.cfg||{});
+const TTI=()=>({status:'idle',endsAt:0,dur:0});
+function pubCars(prev){return C.cars.map((c,i)=>{const o=prev&&prev[i]||{};return{name:c.name,emo:c.emo,price:c.price,owner:Number.isInteger(o.owner)?o.owner:null,rev:Array.isArray(o.rev)?o.rev.slice(0,c.f.length):[]}})}
+function fresh(cfg){const c=Object.assign({qp:500,hp:250,mode:'fast',reveal:'step',sell:50,time:30,start:0},cfg||{});
+  return{v:1,n:4,cfg:c,teams:DEFN.map(n=>({name:n,bal:c.start,car:null,paid:0})),cars:C?pubCars(null):[],q:null,qi:0,turn:0,buzz:{id:'',open:false},tt:TTI(),fx:null,winner:null,final:null,sentAt:0,writer:'',hh:''}}
+let S={v:1,n:4,cfg:{},teams:DEFN.map(n=>({name:n,bal:0,car:null,paid:0})),cars:[],q:null,qi:0,turn:0,buzz:{id:'',open:false},tt:TTI(),fx:null,winner:null,final:null,sentAt:0,writer:'',hh:''};
+try{const l=JSON.parse(localStorage.getItem(SK('s'))||'null');if(l&&l.v===1)S=l}catch(e){}
+if(IS_OWNER&&!S.sentAt){S=fresh()}
+if(IS_OWNER&&!S.hh)S.hh=hsh(HK);
+let skew=0,LIVE=false,conn='local',pendingDoc=null,lastFx=S.fx&&S.fx.id,myBuzz='';
+const TEAMS=()=>S.teams.slice(0,S.n);
+const ttRem=()=>{const t=S.tt||TTI();return t.status==='running'?Math.max(0,t.endsAt-skew-Date.now()):0};
+
+function commit(fn){
+  if(!IS_OWNER)return;
+  const n=structuredClone(S);
+  if(S.writer&&S.writer!==CID&&skew){if(n.tt&&n.tt.status==='running')n.tt.endsAt-=skew;if(n.fx)n.fx.at-=skew}
+  skew=0;if(fn(n)===false)return;n.sentAt=Date.now();n.writer=CID;if(!n.hh)n.hh=hsh(HK);S=n;
+  try{localStorage.setItem(SK('s'),JSON.stringify(n))}catch(e){}
+  if(LIVE)pub('state',n,true);else pendingDoc=n;
+  try{BC&&BC.postMessage({kind:'state',d:n})}catch(e){}
+  after();
+}
+function saveSec(){C.sentAt=Date.now();try{localStorage.setItem(SK('sec'),JSON.stringify(C))}catch(e){}
+  const m={v:1,e:enc(C,HK),sentAt:C.sentAt,writer:CID};
+  if(LIVE)pub('sec',m,true);try{BC&&BC.postMessage({kind:'sec',d:m})}catch(e){}}
+function onSec(m){if(!IS_OWNER||!m||m.writer===CID||!(m.sentAt>(C&&C.sentAt||0)))return;const d=dec(m.e,HK);if(d&&d.v===1&&Array.isArray(d.cars)){C=d;ensureOrder();try{localStorage.setItem(SK('sec'),JSON.stringify(C))}catch(e){}edReset();after()}}
+
+/* ================= NETWORK ================= */
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const TOP=k=>'tashlih/v1/'+ROOMC+'/'+k;
+let MC=null,gotState=false;
+function pub(k,obj,retain){try{MC&&MC.connected&&MC.publish(TOP(k),JSON.stringify(obj),{qos:1,retain:!!retain})}catch(e){}}
+function onState(d,init){
+  if(!d||d.v!==1)return;
+  if(IS_OWNER&&d.hh&&HK&&d.hh!==hsh(HK)){IS_OWNER=false;BADKEY=true;C=null;try{localStorage.removeItem('tsh-k-'+ROOMC)}catch(e){}HK='';ROUTE='team'}
+  if(d.writer===CID)return;
+  if(d.sentAt<=S.sentAt&&!init)return;
+  if(!init)skew=d.sentAt-Date.now();
+  S=d;if(init)lastFx=S.fx&&S.fx.id;
+  try{localStorage.setItem(SK('s'),JSON.stringify(S))}catch(e){}
+  after();
+}
+function initNet(bi){
+  bi=bi||0;if(!ROOMC)return;
+  if(!window.mqtt){conn='bad';paintConn();return}
+  conn='wait';paintConn();let ok=false,c;
+  try{c=mqtt.connect(BROKERS[bi],{clientId:'tsh_'+CID+'_'+bi,clean:true,keepalive:30,reconnectPeriod:2500,connectTimeout:8000})}catch(e){if(bi+1<BROKERS.length)initNet(bi+1);return}
+  MC=c;
+  const fail=setTimeout(()=>{if(!ok&&bi+1<BROKERS.length){try{c.end(true)}catch(e){}initNet(bi+1)}},9000);
+  c.on('connect',()=>{ok=true;clearTimeout(fail);LIVE=true;conn='ok';paintConn();
+    c.subscribe([TOP('state'),TOP('sec'),TOP('buzz')],{qos:1});
+    if(pendingDoc&&IS_OWNER){pub('state',pendingDoc,true);pendingDoc=null}
+    setTimeout(()=>{if(IS_OWNER){if(!gotState){const n=structuredClone(S);n.hh=hsh(HK);n.sentAt=Date.now();n.writer=CID;S=n;pub('state',n,true);after()}
+      if(!secSeen&&C)saveSec()}},2500);
+  });
+  c.on('reconnect',()=>{conn='wait';paintConn()});
+  c.on('offline',()=>{conn='bad';paintConn()});
+  c.on('message',(topic,buf)=>{let d;try{d=JSON.parse(String(buf))}catch(e){return}if(!d||typeof d!=='object')return;
+    const k=topic.slice(topic.lastIndexOf('/')+1);
+    if(k==='state'){const init=!gotState;gotState=true;onState(d,init)}
+    else if(k==='sec'){secSeen=true;onSec(d)}
+    else if(k==='buzz'){if(typeof d.id==='string'&&Number.isInteger(d.team))onBuzzSeen(d.id,d.team)}});
+}
+let secSeen=false;
+let BC=null;try{BC=new BroadcastChannel('tsh-'+ROOMC);BC.onmessage=e=>{const m=e.data;if(!m)return;
+  if(m.kind==='state'&&!LIVE)onState(m.d,false);
+  else if(m.kind==='sec'&&!LIVE)onSec(m.d);
+  else if(m.kind==='buzz')onBuzzSeen(m.id,m.team)}}catch(e){}
+
+/* ================= GAME LOGIC (owner) ================= */
+const fxN=o=>Object.assign({id:rid(),at:Date.now()},o);
+const startTT=n=>{const s=CFG(n).time;n.tt=s>0?{status:'running',endsAt:Date.now()+s*1000,dur:s*1000}:TTI()};
+const qVal=n=>n.q&&n.q.half?CFG(n).hp:CFG(n).qp;
+function nextQ(n,team,half){
+  ensureOrder();if(!C.qs.length)return false;
+  if(n.qi>=C.order.length){C.order=shuffle(C.qs.map((_,i)=>i));n.qi=0;saveSec()}
+  const qi=C.order[n.qi++];const q=C.qs[qi];
+  n.qk=(n.qk||0)+1;n.q={k:n.qk,i:qi,text:q.q,opts:null,ans:null,half:!!half,team:Number.isInteger(team)?team:null,st:'live',res:null,excl:[]};
+  n.buzz={id:'',open:false};
+  if(n.q.team!==null)startTT(n);else n.tt=TTI();
+}
+function curQ(n){return n.q&&C.qs[n.q.i]}
+function advanceTurn(n){if(CFG(n).mode==='turn'){n.turn=(n.turn+1)%n.n}}
+function revealNext(n,ci){const f=C.cars[ci].f,r=n.cars[ci].rev;
+  if(CFG(n).reveal==='all'){while(r.length<f.length){const x=f[r.length];r.push({n:x.n,c:x.c,f:false})}return null}
+  if(r.length<f.length&&r.every(x=>x.f)){const x=f[r.length];r.push({n:x.n,c:x.c,f:false});return x}return null}
+function carDone(n,ci){const f=C.cars[ci].f,r=n.cars[ci].rev;return r.length>=f.length&&r.every(x=>x.f)}
+function checkWin(n,ti){const ci=n.teams[ti].car;if(ci===null||n.winner!==null)return false;
+  if(carDone(n,ci)){n.winner=ti;n.tt=TTI();n.buzz.open=false;n.fx=fxN({kind:'win',team:ti,car:ci});return true}return false}
+const ACT={
+  q_new(n){if(n.winner!==null)return false;if(CFG(n).mode==='turn')nextQ(n,n.turn,false);else nextQ(n,null,false);n.fx=null},
+  q_change(n){if(!n.q)return false;const t=n.q.team;nextQ(n,t,true);n.fx=fxN({kind:'change',team:t})},
+  q_opts(n){const q=curQ(n);if(!q||!n.q)return false;n.q.opts=shuffle([q.a,...q.o.filter(x=>String(x).trim())]);n.q.half=true;n.fx=fxN({kind:'opts',team:n.q.team})},
+  q_ok(n){if(!n.q||n.q.team===null||n.q.st!=='live')return false;const t=n.q.team,p=qVal(n);n.teams[t].bal+=p;n.q.st='done';n.q.res='ok';n.q.ans=curQ(n).a;n.tt=TTI();n.buzz.open=false;
+    n.fx=fxN({kind:'ok',team:t,pts:p});advanceTurn(n)},
+  q_no(n){if(!n.q||n.q.team===null||n.q.st!=='live')return false;const t=n.q.team;n.q.st='done';n.q.res='no';n.q.excl=(n.q.excl||[]).concat([t]);n.tt=TTI();n.buzz.open=false;
+    if(CFG(n).mode==='turn'){n.q.ans=curQ(n).a;advanceTurn(n)}n.fx=fxN({kind:'no',team:t})},
+  q_show(n){if(!n.q)return false;n.q.ans=curQ(n).a;n.q.st='done'},
+  q_end(n){n.q=null;n.tt=TTI();n.buzz={id:'',open:false}},
+  buzz_open(n){if(!n.q||n.winner!==null)return false;n.q.st='live';n.q.team=null;n.q.res=null;n.buzz={id:rid(),open:true};n.tt=TTI();n.fx=fxN({kind:'bopen'})},
+  buzz_close(n){n.buzz.open=false},
+  turn_set(n,v){n.turn=((+v%n.n)+n.n)%n.n;if(n.q&&n.q.st==='live'&&CFG(n).mode==='turn'){n.q.team=n.turn;startTT(n)}},
+  team_set(n,v){if(!n.q)return false;n.q.team=+v;n.q.st='live';n.q.res=null;n.buzz.open=false;startTT(n);n.fx=fxN({kind:'buzz',team:+v})},
+  bal(n,v){const [t,d]=v.split(',').map(Number);n.teams[t].bal=Math.max(0,n.teams[t].bal+d)},
+  buy(n,v){const [t,ci]=v.split(',').map(Number);const T=n.teams[t],car=n.cars[ci];
+    if(n.winner!==null||!car||car.owner!==null||T.car!==null||T.bal<car.price)return false;
+    T.bal-=car.price;T.car=ci;T.paid=car.price;car.owner=t;
+    const first=revealNext(n,ci);
+    n.fx=fxN({kind:'buy',team:t,car:ci,fault:first?first.n:null,cost:first?first.c:null,all:CFG(n).reveal==='all'});
+    checkWin(n,t)},
+  fix(n,v){const [t,j]=v.split(',').map(Number);const T=n.teams[t];const ci=T.car;if(ci===null)return false;const r=n.cars[ci].rev[j];
+    if(!r||r.f||T.bal<r.c||n.winner!==null)return false;T.bal-=r.c;r.f=true;
+    const nx=revealNext(n,ci);
+    if(!checkWin(n,t))n.fx=fxN({kind:'fix',team:t,car:ci,fault:r.n,next:nx?nx.n:null,ncost:nx?nx.c:null})},
+  sell(n,v){const t=+v;const T=n.teams[t];const ci=T.car;if(ci===null||n.winner!==null)return false;
+    const back=Math.round(T.paid*CFG(n).sell/100/50)*50;T.bal+=back;n.cars[ci].owner=null;T.car=null;T.paid=0;n.fx=fxN({kind:'sell',team:t,car:ci,back})},
+  finish(n){const rk=TEAMS().map((T,i)=>{const ci=T.car;const tot=ci===null?0:C.cars[ci].f.length;const fx=ci===null?0:n.cars[ci].rev.filter(x=>x.f).length;
+      return{i,fixed:fx,total:tot,pct:tot?fx/tot:(ci!==null?1:0),bal:T.bal}}).sort((a,b)=>(b.pct-a.pct)||(b.fixed-a.fixed)||(b.bal-a.bal));
+    n.final=rk;n.winner=rk[0].i;n.tt=TTI();n.buzz.open=false;n.fx=fxN({kind:'win',team:rk[0].i,car:n.teams[rk[0].i].car,final:true})},
+  unwin(n){n.winner=null;n.final=null;n.fx=null},
+  reset(n){const cfg=n.cfg,nn=n.n,names=n.teams.map(t=>t.name);C.order=shuffle(C.qs.map((_,i)=>i));saveSec();
+    const f=fresh(cfg);f.n=nn;f.teams.forEach((t,i)=>{if(names[i])t.name=names[i]});f.hh=n.hh;Object.keys(n).forEach(k=>delete n[k]);Object.assign(n,f)}
+};
+function doAct(a,v){const f=ACT[a];if(f)commit(n=>f(n,v))}
+
+/* buzz */
+function onBuzzSeen(id,team){
+  if(!IS_OWNER||!(ROUTE==='screen'||ROUTE==='control'))return;
+  const go=()=>{if(!S.buzz.open||S.buzz.id!==id)return;commit(n=>{if(!n.buzz.open||n.buzz.id!==id||!n.q||(n.q.excl||[]).includes(team)||team>=n.n)return false;
+    n.buzz.open=false;n.q.team=team;n.q.st='live';startTT(n);n.fx=fxN({kind:'buzz',team})})};
+  if(ROUTE==='control')go();else setTimeout(go,1200);
+}
+let pressErr='';
+function pressBuzz(){
+  const id=S.buzz.id;if(!S.buzz.open||!id||myBuzz===id||MYT===null||(S.q&&(S.q.excl||[]).includes(MYT)))return;
+  myBuzz=id;pressErr='';sBuzz();try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
+  if(LIVE&&MC&&MC.connected)pub('buzz',{id,team:MYT,t:Date.now()},false);
+  try{BC&&BC.postMessage({kind:'buzz',id,team:MYT})}catch(e){}
+  if(!LIVE&&!BC){myBuzz='';pressErr='الجوال غير متصل بالإنترنت، تأكد من الشبكة وحاول مرة ثانية.'}
+  after();
+}
+
+/* ================= SOUND ================= */
+let AC=null;
+function tone(f,d,type,vol,when){if(!AC)return;const t=AC.currentTime+(when||0);const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(vol||.18,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}
+const sOk=()=>{tone(1318,.5,'sine',.22);tone(1760,.6,'sine',.14,.06)};
+const sNo=()=>{tone(110,.9,'sawtooth',.26);tone(116,.9,'square',.1)};
+const sCash=()=>{[1568,2093,2637].forEach((f,i)=>tone(f,.25,'triangle',.15,i*.07));tone(4186,.4,'sine',.06,.25)};
+const sWrench=()=>{[300,420,300,520].forEach((f,i)=>tone(f,.09,'square',.1,i*.09))};
+const sReveal=()=>{tone(196,.5,'sawtooth',.14);tone(155,.7,'sawtooth',.12,.25)};
+const sBuzz=()=>{tone(880,.12,'square',.14);tone(1175,.25,'square',.12,.1)};
+const sFan=()=>[523,659,784,1047,1319,1568,2093].forEach((f,i)=>tone(f,.45,'triangle',.18,i*.11));
+const sTick=()=>tone(1046,.08,'square',.07);
+function unlockAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}}
+document.addEventListener('pointerdown',unlockAudio,{once:false,passive:true});
+
+/* ================= ROOT ================= */
+function after(){
+  hostLoginUI();
+  if(IS_OWNER===false&&ROUTE!=='team'){ROUTE='team';try{history.replaceState(null,'','#team')}catch(e){}}
+  checkFx();
+  if(ROUTE==='screen')renderScreen();
+  else if(ROUTE==='control')renderControl();
+  else if(ROUTE==='team')renderTeam();
+  else renderGate();
+}
+function setRoute(r){if(PLAYER_LOCK&&r!=='team')r='team';ROUTE=r;try{history.replaceState(null,'',r?'#'+r:location.pathname+location.search)}catch(e){}$('#app').innerHTML='';after();
+  if(r==='screen'){try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}window.scrollTo(0,0)}
+window.addEventListener('hashchange',()=>{const r=location.hash.replace('#','');if(PLAYER_LOCK&&r!=='team')return;if(r!==ROUTE){ROUTE=r;$('#app').innerHTML='';after()}});
+function connLabel(){return conn==='ok'?'متصل ✓':conn==='bad'?'غير متصل… تحقق من الإنترنت':conn==='wait'?'جارٍ الاتصال…':'محلي'}
+function paintConn(){document.querySelectorAll('.connL').forEach(e=>{e.textContent=connLabel();e.className='conn connL '+(conn==='ok'?'ok':conn==='bad'?'bad':'')})}
+
+/* ---- gate ---- */
+function linkFor(route,host){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('r',ROOMC);if(host)u.searchParams.set('k',HK);return u.toString()+(route?'#'+route:'')}
+const randPw=()=>String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+function newRoom(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';const r=crypto.getRandomValues(new Uint32Array(6));for(let i=0;i<6;i++)c+=A[r[i]%A.length];
+  const k=cleanPw($('#npw')&&$('#npw').value);if(k.length<4){$('#npwm').textContent='كلمة المرور لازم تكون 4 أحرف أو أرقام إنجليزية على الأقل.';return}
+  try{localStorage.setItem('tsh-k-'+c,k);localStorage.setItem('tsh-last',c)}catch(e){}location.href=location.pathname+'?r='+c+'&k='+k}
+function joinHost(){const c=($('#jcode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');const k=cleanPw($('#jpw').value);
+  if(c.length<4||k.length<4){$('#jm').textContent='اكتب رمز الغرفة وكلمة مرور المقدم.';return}
+  try{localStorage.setItem('tsh-k-'+c,k);localStorage.setItem('tsh-last',c)}catch(e){}location.href=location.pathname+'?r='+c+'&k='+k+'#control'}
+function drawQR(el,text,size){if(!el||!window.QRCode)return;el.innerHTML='';try{new QRCode(el,{text,width:size,height:size,colorDark:'#16120e',colorLight:'#fff3dd',correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+function copyTxt(t,btn){const done=()=>{if(btn){const o=btn.textContent;btn.textContent='تم النسخ ✓';setTimeout(()=>btn.textContent=o,1500)}};
+  try{navigator.clipboard.writeText(t).then(done,()=>prompt('انسخ الرابط:',t))}catch(e){prompt('انسخ الرابط:',t)}}
+const LOGO=`<h1 class="logo">مسابقة التشليح<small>🔧 جاوب · اشترِ · صلّح 🚗</small></h1>`;
+function renderGate(){
+  if(!ROOMC){let last='';try{last=localStorage.getItem('tsh-last')||''}catch(e){}
+    $('#app').innerHTML=`<div class="gate wrap"><div class="gate-in">${LOGO}<div class="hzline"></div>
+     <p>كل إجابة تجيب فلوس، والفلوس تشتري سيارة من التشليح… بس أعطالها مخفية! أول فريق يصلّح كل أعطال سيارته يفوز.</p>
+     <div class="hostcard"><b>مسابقة جديدة</b><label>اختر كلمة مرور المقدم (أرقام أو أحرف إنجليزية)<input id="npw" value="${randPw()}" maxlength="24" autocomplete="new-password"></label><p class="hm">احفظها: بها تدخل التحكم من أي جهاز، وبها تنقفل بيانات الأعطال والإجابات.</p><p class="hm" id="npwm"></p></div>
+     <div class="choices"><button class="choice" data-act="newroom" style="border-color:var(--hz)"><span class="ico">NEW GAME</span><strong>ابدأ مسابقة جديدة</strong><span>غرفة جديدة فيها 8 سيارات و70 سؤالًا جاهزة.</span></button>
+     ${last?`<button class="choice" data-act="lastroom"><span class="ico">ROOM ${esc(last)}</span><strong>كمّل مسابقتي السابقة</strong><span>يرجعك لنفس الغرفة بنفس الأرصدة.</span></button>`:''}</div>
+     <div class="hostcard"><b>أنا المقدم وعندي غرفة</b><div class="jrow"><input id="jcode" placeholder="رمز الغرفة" maxlength="8" autocomplete="off" style="direction:ltr;text-transform:uppercase"><input id="jpw" type="password" placeholder="كلمة المرور" maxlength="24"><button class="tbtn" data-act="joinhost">دخول</button></div><p class="hm" id="jm"></p></div>
+     <p class="note">المتسابقون ما يحتاجون حسابات: يفتحون الرابط أو يمسحون الرمز فقط.</p></div></div>`;return}
+  const pl=linkFor('team',false);
+  $('#app').innerHTML=`<div class="gate wrap"><div class="gate-in">${LOGO}
+   <p class="logo-sub">غرفة <span class="num" style="color:var(--hz)">${esc(ROOMC)}</span> · <span class="conn connL">${connLabel()}</span></p>
+   <div class="choices">
+     <button class="choice" data-act="route:screen"><span class="ico">SCREEN</span><strong>شاشة العرض</strong><span>للتلفاز أو البروجكتر: السؤال والأرصدة والسيارات.</span></button>
+     <button class="choice" data-act="route:control"><span class="ico">HOST</span><strong>جوال المقدم</strong><span>الأسئلة والإجابات والبيع والإصلاح وكل الأسرار.</span></button>
+   </div>
+   <div class="share"><div class="qrbox"><div id="qrP"></div><b>رابط المجموعات</b><span>امسح للدخول</span></div>
+     <div class="links">
+       <div class="lk"><b>المجموعات</b><span class="u">${esc(pl)}</span><button class="tbtn" data-act="copy:p">نسخ</button></div>
+       <div class="lk host"><b>شاشة العرض</b><span class="u">${esc(linkFor('screen',true))}</span><button class="tbtn" data-act="copy:s">نسخ</button></div>
+       <div class="lk host"><b>جوال المقدم</b><span class="u">${esc(linkFor('control',true))}</span><button class="tbtn" data-act="copy:c">نسخ</button></div>
+       <p class="note">⚠️ روابط الشاشة والمقدم فيها مفتاح المقدم، لا ترسلها للمتسابقين. أرسل لهم «رابط المجموعات» فقط.</p></div></div>
+   <p class="hm">🔑 كلمة مرور المقدم: <b style="direction:ltr;unicode-bidi:isolate">${esc(HK)}</b> · ادخل بها من أي جهاز عبر «دخول المقدم» في صفحة المجموعات.</p>
+   <button class="tbtn" data-act="gohome">إنشاء غرفة جديدة</button></div></div>`;
+  drawQR($('#qrP'),pl,190);
+}
+
+/* ---- shared renders ---- */
+const tName=i=>esc(S.teams[i]?S.teams[i].name:'');
+function progHTML(ci,showTotal){if(ci===null||ci===undefined)return'';const car=S.cars[ci];if(!car)return'';
+  let h=car.rev.map(r=>`<i class="${r.f?'f':'r'}"></i>`).join('');
+  if(showTotal){const tot=C.cars[ci].f.length;for(let k=car.rev.length;k<tot;k++)h+='<i class="q"></i>'}else if(!carIsDone(ci))h+='<i class="q"></i>';
+  return `<div class="prog" title="الأعطال">${h}</div>`}
+function carIsDone(ci){return S.winner!==null&&S.teams[S.winner]&&S.teams[S.winner].car===ci&&!S.final}
+function faultsHTML(ci,opts){opts=opts||{};const car=S.cars[ci];if(!car)return'';
+  let h=car.rev.map((r,j)=>`<div class="flt ${r.f?'fx':''}"><span>${r.f?'✅':'🔴'} ${esc(r.n)}</span><span class="num">${fmt(r.c)}</span>${opts.fix&&!r.f?`<button class="b sm go" data-act="fix:${opts.team},${j}" ${S.teams[opts.team].bal<r.c||S.winner!==null?'disabled':''}>صلّح</button>`:''}</div>`).join('');
+  if(opts.secret){const left=C.cars[ci].f.length-car.rev.length;if(left>0)h+=`<div class="flt hid">🔒 باقي ${left} ${left===1?'عطل مخفي':'أعطال مخفية'}: ${C.cars[ci].f.slice(car.rev.length).map(x=>esc(x.n)+' '+fmt(x.c)).join(' · ')}</div>`}
+  else if(!(S.winner!==null&&S.teams[S.winner].car===ci&&!S.final))h+=`<div class="flt hid">🔒 أعطال مخفية؟</div>`;
+  return h}
+function carCard(c,i){const o=c.owner;return `<div class="car ${o!==null?'sold '+TCLS(o):''}" data-own="${o!==null?tName(o):''}"><div class="emo">${c.emo}</div><div class="nm">${esc(c.name)}</div><div class="pr">${fmt(c.price)} <small style="font-family:var(--body);color:var(--mute)">ريال</small></div></div>`}
+function qBlock(big){
+  const q=S.q,cf=CFG();
+  if(S.winner!==null)return '';
+  if(!q)return `<div class="qwait">${cf.mode==='turn'?`الدور على <b style="color:var(--${'t'+(S.turn+1)})">${tName(S.turn)}</b> · `:''}استعدوا للسؤال القادم…</div>`;
+  const val=q.half?cf.hp:cf.qp;
+  let meta=`<span class="pill">سؤال ${q.k}</span><span class="pill ${q.half?'half':'hz'}">${q.half?'نصف السعر':'السعر كامل'}: ${fmt(val)}</span>`;
+  if(q.team!==null)meta+=`<span class="pill team ${TCLS(q.team)}">${q.st==='live'?'يجاوب':''} ${tName(q.team)}</span>`;
+  const t=ttRem();if(S.tt.status==='running')meta+=`<span class="pill"><span class="timer ${t<6000?'low':''}" data-tt>${Math.ceil(t/1000)}</span></span>`;
+  let h=`<div class="qmeta">${meta}</div><p class="qtext">${esc(q.text)}</p>`;
+  if(q.opts)h+=`<div class="opts">${q.opts.map(o=>`<div class="opt ${q.ans&&o===q.ans?'right':''}">${esc(o)}</div>`).join('')}</div>`;
+  if(q.st==='done'){if(q.res==='ok')h+=`<div class="qans">✅ إجابة صحيحة! +${fmt(val)} لـ ${tName(q.team)}</div>`;
+    else if(q.res==='no')h+=`<div class="qans" style="color:var(--x)">❌ ${tName(q.team)} ما أصاب</div>`;
+    if(q.ans&&!q.opts)h+=`<div class="qans">الإجابة: ${esc(q.ans)}</div>`}
+  else if(cf.mode==='fast'&&q.team===null)h+=`<div class="qwait">${S.buzz.open?'🔔 الجرس مفتوح… أسرع مجموعة!':'انتظروا فتح الجرس…'}</div>`;
+  return h}
+
+/* ---- screen ---- */
+function renderScreen(){
+  const cf=CFG();
+  const st=TEAMS().map((T,i)=>({T,i})).sort((a,b)=>b.T.bal-a.T.bal);
+  $('#app').innerHTML=`<div class="scr wrap">
+   <div class="hud"><div class="brand">مسابقة التشليح 🔧</div><span class="pill">${cf.mode==='fast'?'⚡ أسرع إجابة':'🔁 بالترتيب'}</span><div class="sp"></div><span class="conn connL">${connLabel()}</span><span class="note num">${esc(ROOMC)}</span><button class="tbtn" data-act="route:">الروابط</button></div>
+   <div class="hzline"></div>
+   <div class="sgrid"><div class="qpanel">${S.winner!==null?`<div class="qwait">🏁 انتهت المسابقة</div>`:qBlock(true)}</div>
+     <div class="standing">${st.map(({T,i})=>`<div class="tcard ${TCLS(i)} ${cf.mode==='turn'&&S.turn===i&&S.winner===null?'turn':''}"><div class="row"><span class="tn">${esc(T.name)}</span><span class="tb money">${fmt(T.bal)}</span></div>
+       <div class="row"><span class="tcar">${T.car!==null?S.cars[T.car].emo+' '+esc(S.cars[T.car].name):'🚶 بدون سيارة'}</span>${T.car!==null?progHTML(T.car,false):''}</div></div>`).join('')}</div></div>
+   <div><h3 class="mtitle">🚧 سيارات التشليح</h3><div class="market">${S.cars.map(carCard).join('')}</div></div></div>`;
+  winOverlay();
+}
+function winOverlay(){
+  let ov=$('#winov');
+  if(S.winner===null||ROUTE==='control'){if(ov)ov.remove();stopConfetti();return}
+  const w=S.winner,T=S.teams[w],car=T.car!==null?S.cars[T.car]:null;
+  const key=w+':'+(S.final?1:0);
+  if(!ov){ov=document.createElement('div');ov.id='winov';ov.className='winov';document.body.appendChild(ov)}
+  if(ov.dataset.k===key)return;ov.dataset.k=key;
+  ov.innerHTML=`<div class="${TCLS(w)}"><div class="w1">${S.final?'🏁 الترتيب النهائي… والأول':'🏆 صلّحوا سيارتهم بالكامل!'}</div><div class="w2">${esc(T.name)}</div>
+    <div class="w3">${car?car.emo+' '+esc(car.name)+' · ':''}الرصيد ${fmt(T.bal)} ريال</div>
+    ${S.final?`<div class="rank">${S.final.map((r,k)=>`<div class="${TCLS(r.i)}"><span>${k+1}. ${tName(r.i)}</span><span>${r.total?`${r.fixed} من ${r.total} أعطال`:S.teams[r.i].car!==null?'بدون أعطال':'بدون سيارة'}</span></div>`).join('')}</div>`:''}</div>`;
+  confetti();
+}
+
+/* ---- team phone ---- */
+function renderTeam(){
+  if(!ROOMC){setRoute('');return}
+  if(MYT===null||MYT>=S.n){$('#app').innerHTML=`<div class="tm wrap"><div class="brand" style="text-align:center">مسابقة التشليح 🔧</div><p style="text-align:center;margin:0">اختر مجموعتك:</p>
+     <div class="pick">${TEAMS().map((T,i)=>`<button class="${TCLS(i)}" data-act="pick:${i}">${esc(T.name)}</button>`).join('')}</div><p class="note" style="text-align:center"><span class="conn connL">${connLabel()}</span></p></div>`;return}
+  const T=S.teams[MYT],cf=CFG(),q=S.q;
+  let qh='';
+  if(S.winner!==null)qh=`<div class="yourturn ${TCLS(S.winner)}" style="background:var(--tc)">🏆 الفائز: ${tName(S.winner)}</div>`;
+  else{qh=qBlock(false);
+    const ex=q&&(q.excl||[]).includes(MYT);
+    if(q&&cf.mode==='fast'&&S.buzz.open&&!ex){qh+=myBuzz===S.buzz.id?`<div class="qwait">ضغطتم! ننتظر المقدم…</div>`:`<button class="buzz" data-act="buzz">اضغط!</button>`}
+    if(q&&q.team===MYT&&q.st==='live')qh+=`<div class="yourturn ${TCLS(MYT)}">🎤 دوركم! جاوبوا المقدم</div><p class="note">تبون تغيّرون السؤال أو تبون خيارات؟ اطلبوها من المقدم، وتنحسب لكم بنصف السعر.</p>`;
+    if(cf.mode==='turn'&&q===null&&S.turn===MYT)qh+=`<div class="yourturn ${TCLS(MYT)}">السؤال الجاي لكم!</div>`;
+    if(pressErr)qh+=`<p class="note" style="color:var(--x)">${esc(pressErr)}</p>`}
+  $('#app').innerHTML=`<div class="tm wrap ${TCLS(MYT)}">
+   <div class="thead"><span class="tn">${esc(T.name)}</span><span class="tb money">${fmt(T.bal)}</span><span class="note">رصيدكم</span></div>
+   <div class="tq">${qh}</div>
+   <div class="sec"><h3>🚗 سيارتكم</h3>${T.car!==null?`<div class="row"><span style="font-size:30px">${S.cars[T.car].emo}</span><b style="font-family:var(--display);font-size:22px">${esc(S.cars[T.car].name)}</b><span class="note">اشتريتوها بـ ${fmt(T.paid)}</span></div>${faultsHTML(T.car)}`:`<p class="note">ما عندكم سيارة. اجمعوا فلوس واطلبوا من المقدم يبيعكم وحدة من التشليح.</p>`}</div>
+   <div class="sec"><h3>🚧 التشليح</h3><div class="market">${S.cars.map(carCard).join('')}</div></div>
+   <p class="note" style="text-align:center"><span class="conn connL">${connLabel()}</span> · <button class="tbtn" data-act="unpick">تغيير المجموعة</button></p></div>`;
+  winOverlay();
+}
+
+/* ---- control ---- */
+let TAB='play',resetArm='';
+let ED=null;function edReset(){ED=null}
+function edGet(){if(!ED)ED={cars:structuredClone(C.cars),qs:structuredClone(C.qs),dirty:false};return ED}
+function renderControl(){
+  if(!IS_OWNER||!C){ROUTE='team';after();return}
+  const app=$('#app');
+  if(TAB!=='play'&&app.querySelector('.ctl')&&app.contains(document.activeElement)&&document.activeElement.matches('input,select'))return;
+  const tabs=[['play','🎮 اللعب'],['cars','🚗 السيارات'],['qs','❓ الأسئلة'],['set','⚙️ الإعدادات']];
+  let body='';
+  if(TAB==='play')body=ctlPlay();else if(TAB==='cars')body=ctlCars();else if(TAB==='qs')body=ctlQs();else body=ctlSet();
+  const y=window.scrollY;
+  app.innerHTML=`<div class="ctl wrap"><div class="ctop"><div class="brand">التشليح 🔧</div><span class="note">غرفة <b class="num">${esc(ROOMC)}</b></span><span class="conn connL">${connLabel()}</span><div style="flex:1"></div><button class="tbtn" data-act="route:screen">الشاشة</button><button class="tbtn" data-act="route:">الروابط</button></div>
+   <div class="tabs">${tabs.map(([k,l])=>`<button class="tbtn ${TAB===k?'on':''}" data-act="tab:${k}">${l}</button>`).join('')}</div>${body}</div>`;
+  window.scrollTo(0,y);
+}
+function ctlPlay(){
+  const cf=CFG(),q=S.q,cq=q&&C.qs[q.i];
+  let h='';
+  if(S.winner!==null)h+=`<div class="winbar">🏆 الفائز: ${tName(S.winner)} ${S.final?'(بالترتيب)':''}</div><div class="row"><button class="b" data-act="unwin">↩️ تراجع وكمّل اللعب</button><button class="b ${resetArm==='reset'?'hot':''}" data-act="arm:reset">${resetArm==='reset'?'متأكد؟ اضغط مرة ثانية':'🔄 مسابقة جديدة'}</button></div>`;
+  /* question */
+  h+=`<div class="sec"><h3>❓ السؤال ${cf.mode==='fast'?'· ⚡ أسرع إجابة':'· 🔁 بالترتيب'}</h3>`;
+  if(cf.mode==='turn')h+=`<div class="row"><span class="lbl">الدور على:</span>${TEAMS().map((T,i)=>`<button class="chipb ${TCLS(i)}" style="${S.turn===i?'background:var(--tc);color:#120c06':''}" data-act="turn_set:${i}">${esc(T.name)}</button>`).join('')}</div>`;
+  if(!q){h+=`<button class="b go" data-act="q_new" ${S.winner!==null?'disabled':''}>▶️ اعرض سؤال جديد</button>`}
+  else{
+    const val=q.half?cf.hp:cf.qp;
+    h+=`<div class="row"><span class="pill">سؤال ${q.k}</span><span class="pill ${q.half?'half':'hz'}">${q.half?'نصف السعر':'كامل'} ${fmt(val)}</span>${S.tt.status==='running'?`<span class="pill"><span class="timer" data-tt>${Math.ceil(ttRem()/1000)}</span></span>`:''}</div>
+      <div class="cq">${esc(q.text)}</div><div class="ans">🔑 الإجابة: ${esc(cq?cq.a:'')}</div>`;
+    if(q.opts)h+=`<div class="opts">${q.opts.map(o=>`<div class="opt ${o===(cq&&cq.a)?'right':''}">${esc(o)}</div>`).join('')}</div>`;
+    if(q.excl&&q.excl.length)h+=`<p class="note">ما أصابوا: ${q.excl.map(tName).join('، ')}</p>`;
+    if(q.st==='live'){
+      if(q.team===null){
+        h+=`<div class="row">${S.buzz.open?`<span class="pill hz">🔔 الجرس مفتوح…</span><button class="b" data-act="buzz_close">أغلق الجرس</button>`:`<button class="b go" data-act="buzz_open">🔔 افتح الجرس</button>`}</div>
+          <div class="row"><span class="lbl">أو اختر المجموعة يدويًا:</span>${TEAMS().map((T,i)=>`<button class="chipb ${TCLS(i)}" data-act="team_set:${i}" ${(q.excl||[]).includes(i)?'disabled':''}>${esc(T.name)}</button>`).join('')}</div>`;
+      }else{
+        h+=`<div class="row"><span class="pill team ${TCLS(q.team)}">يجاوب: ${tName(q.team)}</span></div>
+          <div class="row"><button class="b ok" data-act="q_ok">✓ صحيحة +${fmt(val)}</button><button class="b no" data-act="q_no">✗ خطأ / ما جاوب</button></div>
+          <div class="row"><button class="b or" data-act="q_change">🔁 تغيير السؤال (نصف السعر)</button><button class="b or" data-act="q_opts" ${q.opts?'disabled':''}>🔤 عرض الخيارات (نصف السعر)</button></div>`;
+      }
+    }else{
+      const left=TEAMS().map((_,i)=>i).filter(i=>!(q.excl||[]).includes(i));
+      h+=`<div class="row"><button class="b go" data-act="q_new" ${S.winner!==null?'disabled':''}>▶️ السؤال التالي</button>
+        ${cf.mode==='fast'&&q.res==='no'&&left.length?`<button class="b" data-act="buzz_open">🔔 افتح الجرس للباقين</button>`:''}
+        ${!q.ans?`<button class="b" data-act="q_show">👁️ اكشف الإجابة على الشاشة</button>`:''}
+        <button class="b" data-act="q_end">إخفاء السؤال</button></div>`;
+    }
+  }
+  h+=`</div>`;
+  /* teams */
+  h+=`<div class="sec"><h3>👥 المجموعات</h3><div class="grid2">${TEAMS().map((T,i)=>{const ci=T.car;
+    return `<div class="tbox ${TCLS(i)}"><div class="row" style="justify-content:space-between"><span class="tn">${esc(T.name)}</span><b class="money" style="font-size:22px">${fmt(T.bal)}</b></div>
+      <div class="row"><button class="b sm" data-act="bal:${i},-${cf.hp}">−${fmt(cf.hp)}</button><button class="b sm" data-act="bal:${i},${cf.hp}">+${fmt(cf.hp)}</button><span class="note">تعديل يدوي</span></div>
+      ${ci!==null?`<div class="row"><span style="font-size:24px">${S.cars[ci].emo}</span><b>${esc(S.cars[ci].name)}</b>${progHTML(ci,true)}</div>${faultsHTML(ci,{fix:true,team:i,secret:true})}
+        <button class="b sm ${resetArm==='sell'+i?'hot':''}" data-act="arm:sell${i}" ${S.winner!==null?'disabled':''}>${resetArm==='sell'+i?`متأكد؟ يرجع لهم ${fmt(Math.round(T.paid*cf.sell/100/50)*50)}`:`💸 بيعها للتشليح (${cf.sell}%)`}</button>`:`<p class="note">بدون سيارة</p>`}</div>`}).join('')}</div></div>`;
+  /* market */
+  h+=`<div class="sec"><h3>🚧 سوق التشليح</h3><div class="grid2">${S.cars.map((c,ci)=>{const sc=C.cars[ci];const tot=sc.f.reduce((s,x)=>s+x.c,0);
+    return `<div class="tbox mk ${c.owner!==null?TCLS(c.owner):''}" style="${c.owner===null?'border-inline-start-color:var(--line)':''}"><div class="row"><span style="font-size:26px">${c.emo}</span><b style="font-family:var(--display);font-size:19px">${esc(c.name)}</b><span class="money" style="color:var(--hz)">${fmt(c.price)}</span></div>
+      <div class="secret">🔒 ${sc.f.length} أعطال بـ ${fmt(tot)} · المجموع ${fmt(c.price+tot)} (${Math.ceil((c.price+tot)/cf.qp)} إجابة)</div>
+      ${c.owner!==null?`<p class="note">مملوكة لـ <b style="color:var(--tc)">${tName(c.owner)}</b></p>`:`<div class="chips"><span class="lbl">بيع لـ:</span>${TEAMS().map((T,i)=>`<button class="chipb ${TCLS(i)}" data-act="buy:${i},${ci}" ${T.car!==null||T.bal<c.price||S.winner!==null?'disabled':''}>${esc(T.name)}</button>`).join('')}</div>`}</div>`}).join('')}</div></div>`;
+  if(S.winner===null)h+=`<div class="row"><button class="b ${resetArm==='finish'?'hot':''}" data-act="arm:finish">${resetArm==='finish'?'متأكد؟ يعلن الترتيب حسب نسبة الإصلاح':'🏁 إنهاء الوقت وإعلان الترتيب'}</button></div>`;
+  return h;
+}
+function ctlCars(){const E=edGet();
+  return `<div class="sec"><h3>🚗 السيارات وأعطالها</h3><p class="note">هذه البيانات سرية: ما تظهر للمجموعات إلا الأعطال اللي تنكشف بعد الشراء. أنصح يكون مجموع (السعر + الأعطال) متقارب لكل السيارات.</p>
+   ${E.cars.map((c,i)=>{const tot=c.f.reduce((s,x)=>s+(+x.c||0),0);const sold=S.cars[i]&&S.cars[i].owner!==null;
+     return `<div class="ed"><div class="r3"><input data-ed="car:${i}:emo" value="${esc(c.emo)}" style="text-align:center;font-size:22px"><input data-ed="car:${i}:name" value="${esc(c.name)}" placeholder="اسم السيارة"><input class="n" data-ed="car:${i}:price" value="${c.price}" inputmode="numeric" placeholder="السعر"></div>
+     <span class="lbl">الأعطال بالترتيب اللي تنكشف فيه:</span>
+     ${c.f.map((f,j)=>`<div class="r2"><input data-ed="f:${i}:${j}:n" value="${esc(f.n)}" placeholder="العطل"><input class="n" data-ed="f:${i}:${j}:c" value="${f.c}" inputmode="numeric" placeholder="التكلفة"><button class="b sm" data-act="ed:fdel:${i}:${j}">✕</button></div>`).join('')}
+     <div class="row"><button class="b sm" data-act="ed:fadd:${i}">+ عطل</button><span class="note">المجموع: <b class="num" data-sum="${i}">${fmt((+c.price||0)+tot)}</b></span>${sold?'<span class="note" style="color:var(--hz)">مبيعة الآن</span>':`<button class="b sm" data-act="ed:cdel:${i}">حذف السيارة</button>`}</div></div>`}).join('')}
+   <div class="row"><button class="b" data-act="ed:cadd">+ سيارة جديدة</button><button class="b go" data-act="ed:save">💾 حفظ السيارات</button><button class="b" data-act="ed:undo">تراجع عن التعديلات</button></div><p class="note" id="edmsg"></p></div>`}
+function ctlQs(){const E=edGet();
+  return `<div class="sec"><h3>❓ بنك الأسئلة (${E.qs.length})</h3><p class="note">اكتب الإجابة الصحيحة وثلاث خيارات خاطئة (تظهر الخيارات لو طلبتها المجموعة). الأسئلة تطلع بترتيب عشوائي. تجنّب أسئلة «اذكر كلمة تبدأ بحرف…».</p>
+   <div class="row"><button class="b go" data-act="ed:save">💾 حفظ الأسئلة</button><button class="b" data-act="ed:qadd">+ سؤال جديد</button></div><p class="note" id="edmsg"></p>
+   ${E.qs.map((q,i)=>`<div class="ed"><div class="row"><b class="num" style="color:var(--hz)">${i+1}</b><input data-ed="q:${i}:q" value="${esc(q.q)}" placeholder="السؤال" style="flex:1"><button class="b sm" data-act="ed:qdel:${i}">✕</button></div>
+     <div class="q4"><input data-ed="q:${i}:a" value="${esc(q.a)}" placeholder="الإجابة الصحيحة" style="border-color:var(--ok)">${[0,1,2].map(k=>`<input data-ed="q:${i}:o${k}" value="${esc(q.o[k]||'')}" placeholder="خيار خاطئ">`).join('')}</div></div>`).join('')}
+   <div class="row"><button class="b" data-act="ed:qadd">+ سؤال جديد</button><button class="b go" data-act="ed:save">💾 حفظ الأسئلة</button></div></div>`}
+function ctlSet(){const cf=CFG();
+  return `<div class="sec"><h3>⚙️ الإعدادات</h3><div class="setg">
+   <label>عدد المجموعات<select data-set="n">${[2,3,4,5,6].map(k=>`<option ${S.n===k?'selected':''}>${k}</option>`).join('')}</select></label>
+   <label>طريقة الطرح<select data-set="mode"><option value="fast" ${cf.mode==='fast'?'selected':''}>أسرع إجابة (جرس)</option><option value="turn" ${cf.mode==='turn'?'selected':''}>بالترتيب</option></select></label>
+   <label>سعر السؤال<input data-set="qp" value="${cf.qp}" inputmode="numeric"></label>
+   <label>سعر السؤال بعد التغيير أو الخيارات<input data-set="hp" value="${cf.hp}" inputmode="numeric"></label>
+   <label>وقت الإجابة بالثواني (0 = بدون)<input data-set="time" value="${cf.time}" inputmode="numeric"></label>
+   <label>كشف الأعطال<select data-set="reveal"><option value="step" ${cf.reveal==='step'?'selected':''}>عطل عطل (كل ما صلّحوا واحد ينكشف اللي بعده)</option><option value="all" ${cf.reveal==='all'?'selected':''}>كلها مرة وحدة بعد الشراء</option></select></label>
+   <label>استرجاع عند بيع السيارة للتشليح %<input data-set="sell" value="${cf.sell}" inputmode="numeric"></label>
+   <label>الرصيد الابتدائي<input data-set="start" value="${cf.start}" inputmode="numeric"></label></div>
+   <h3>أسماء المجموعات</h3><div class="setg">${S.teams.slice(0,S.n).map((T,i)=>`<label class="${TCLS(i)}" style="color:var(--tc)">المجموعة ${i+1}<input data-set="name:${i}" value="${esc(T.name)}"></label>`).join('')}</div>
+   <p class="note">التغييرات تنحفظ مباشرة. الرصيد الابتدائي يطبّق في المسابقة الجديدة.</p>
+   <button class="b ${resetArm==='reset'?'hot':''}" data-act="arm:reset">${resetArm==='reset'?'متأكد؟ تصفّر الأرصدة وترجع السيارات':'🔄 مسابقة جديدة (تصفير)'}</button></div>`}
+
+/* editor input */
+document.addEventListener('input',e=>{const el=e.target;
+  if(el.dataset.ed){const E=edGet();const p=el.dataset.ed.split(':');const v=el.value;E.dirty=true;
+    if(p[0]==='car'){const c=E.cars[+p[1]];if(p[2]==='price')c.price=numv(v,0);else c[p[2]]=v}
+    else if(p[0]==='f'){const f=E.cars[+p[1]].f[+p[2]];if(p[3]==='c')f.c=numv(v,0);else f.n=v}
+    else if(p[0]==='q'){const q=E.qs[+p[1]];if(p[2]==='q')q.q=v;else if(p[2]==='a')q.a=v;else q.o[+p[2].slice(1)]=v}
+    if(p[0]==='car'||p[0]==='f'){const i=+p[1],c=E.cars[i];const s=document.querySelector(`[data-sum="${i}"]`);if(s)s.textContent=fmt((+c.price||0)+c.f.reduce((a,x)=>a+(+x.c||0),0))}}});
+document.addEventListener('change',e=>{const el=e.target;if(!el.dataset.set)return;const k=el.dataset.set,v=el.value;
+  commit(n=>{n.cfg=Object.assign(CFG(n),{});
+    if(k==='n'){n.n=+v;if(n.turn>=n.n)n.turn=0}
+    else if(k.startsWith('name:')){n.teams[+k.slice(5)].name=v.trim().slice(0,24)||DEFN[+k.slice(5)]}
+    else if(k==='mode'||k==='reveal')n.cfg[k]=v;
+    else n.cfg[k]=Math.max(0,numv(v,n.cfg[k]))})});
+function edAction(p){const E=edGet();const msg=t=>{const m=$('#edmsg');if(m)m.textContent=t};
+  if(p[0]==='fadd'){E.cars[+p[1]].f.push({n:'',c:500})}
+  else if(p[0]==='fdel'){E.cars[+p[1]].f.splice(+p[2],1)}
+  else if(p[0]==='cadd'){E.cars.push({name:'سيارة جديدة',emo:'🚗',price:2000,f:[{n:'',c:1000}]})}
+  else if(p[0]==='cdel'){E.cars.splice(+p[1],1)}
+  else if(p[0]==='qadd'){E.qs.unshift({q:'',a:'',o:['','','']})}
+  else if(p[0]==='qdel'){E.qs.splice(+p[1],1)}
+  else if(p[0]==='undo'){ED=null}
+  else if(p[0]==='save'){
+    const cars=E.cars.map(c=>({name:String(c.name).trim()||'سيارة',emo:String(c.emo).trim()||'🚗',price:Math.max(0,+c.price||0),f:c.f.filter(f=>String(f.n).trim()).map(f=>({n:String(f.n).trim(),c:Math.max(0,+f.c||0)}))}));
+    const qs=E.qs.filter(q=>String(q.q).trim()&&String(q.a).trim()).map(q=>({q:String(q.q).trim(),a:String(q.a).trim(),o:q.o.map(x=>String(x||'').trim())}));
+    if(!cars.length){msg('لازم تكون فيه سيارة وحدة على الأقل.');return}if(!qs.length){msg('لازم يكون فيه سؤال واحد على الأقل.');return}
+    /* لا نحذف سيارة مبيعة */
+    if(cars.length<S.cars.length&&S.cars.slice(cars.length).some(c=>c.owner!==null)){msg('ما تقدر تحذف سيارة مبيعة. بيعها للتشليح أولًا.');return}
+    const qChanged=JSON.stringify(qs)!==JSON.stringify(C.qs);
+    C.cars=cars;C.qs=qs;if(qChanged)C.order=shuffle(qs.map((_,i)=>i));saveSec();ED=null;
+    commit(n=>{n.cars=pubCars(n.cars);n.cars.forEach((c,ci)=>{c.rev=c.rev.map((r,j)=>{const f=C.cars[ci].f[j];return f?{n:f.n,c:f.c,f:r.f}:r})});
+      n.teams.forEach(T=>{if(T.car!==null&&T.car>=n.cars.length)T.car=null});if(qChanged){n.qi=0;if(n.q&&n.q.i>=C.qs.length)n.q=null}});
+    setTimeout(()=>msg('تم الحفظ ✓'),30);return}
+  E.dirty=true;renderControl();
+}
+
+/* ================= FX ================= */
+let fxTimer=null;
+function checkFx(){
+  const f=S.fx;if(!f||f.id===lastFx)return;lastFx=f.id;
+  if(Date.now()-(f.at-skew)>9000)return;
+  const tn=i=>tName(i),cn=i=>S.cars[i]?S.cars[i].emo+' '+esc(S.cars[i].name):'';
+  let e='',t='',s='',col=f.team!=null?`var(--t${f.team+1})`:'var(--hz)',snd=null,dur=3600;
+  switch(f.kind){
+    case'ok':e='✅';t=tn(f.team);s=`إجابة صحيحة! +${fmt(f.pts)} ريال`;snd=()=>{sOk();setTimeout(sCash,350)};break;
+    case'no':e='❌';t=tn(f.team);s='ما أصابوا… ولا ريال';col='var(--x)';snd=sNo;break;
+    case'buzz':e='🔔';t=tn(f.team);s='أسرع مجموعة! جاوبوا';snd=sBuzz;dur=2200;break;
+    case'bopen':e='🔔';t='الجرس مفتوح!';s='أسرع مجموعة تضغط';snd=sTick;dur=ROUTE==='team'?0:1500;break;
+    case'change':e='🔁';t='تغيير السؤال';s='صار السؤال بنصف السعر';snd=sTick;dur=2200;break;
+    case'opts':e='🔤';t='الخيارات';s='صار السؤال بنصف السعر';snd=sTick;dur=2200;break;
+    case'buy':e='🚗🔑';t=`${tn(f.team)} اشترت ${cn(f.car)}`;s=f.fault?`أول عطل ينكشف: ${esc(f.fault)} (${fmt(f.cost)} ريال)`:f.all?'انكشفت كل الأعطال!':'';snd=()=>{sCash();setTimeout(sReveal,500)};dur=4600;break;
+    case'fix':e='🔧✅';t=`${tn(f.team)} صلّحت ${esc(f.fault)}`;s=f.next?`🔴 عطل جديد انكشف: ${esc(f.next)} (${fmt(f.ncost)} ريال)`:'';snd=()=>{sWrench();if(f.next)setTimeout(sReveal,600)};dur=f.next?4600:3000;break;
+    case'sell':e='💸';t=`${tn(f.team)} باعت ${cn(f.car)} للتشليح`;s=`رجع لهم ${fmt(f.back)} ريال`;snd=sCash;break;
+    case'win':snd=()=>{sFan()};dur=0;clearTimeout(fxTimer);$('#fx').innerHTML='';break;
+  }
+  if(snd&&ROUTE!=='')try{snd()}catch(er){}
+  if(!dur||!t)return;
+  const box=$('#fx');box.className=ROUTE==='control'||ROUTE==='team'?'ctlfx':'';
+  box.innerHTML=`<div class="fxc" style="--fxc:${col}"><div class="e">${e}</div><div class="t">${t}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
+  clearTimeout(fxTimer);fxTimer=setTimeout(()=>{const c=box.firstChild;if(c){c.classList.add('out');setTimeout(()=>{if(box.firstChild===c)box.innerHTML=''},380)}},ROUTE==='control'?Math.min(dur,1600):ROUTE==='team'?Math.min(dur,2600):dur);
+}
+
+/* ================= CONFETTI ================= */
+let cfRAF=0;
+function confetti(){const cv=$('#confetti');if(!cv||!cv.hidden)return;cv.hidden=false;const x=cv.getContext('2d');let W,H;const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};rs();
+  const cols=['#ffc21a','#ff7a1a','#3ddc84','#2fb6ff','#c77dff','#ff5d8f','#fff3dd'];
+  const P=Array.from({length:160},()=>({x:Math.random()*W,y:-Math.random()*H,v:2+Math.random()*4,s:5+Math.random()*7,r:Math.random()*6,c:cols[Math.random()*cols.length|0],w:Math.random()*2-1}));
+  const end=Date.now()+9000;
+  const fr=()=>{x.clearRect(0,0,W,H);P.forEach(p=>{p.y+=p.v;p.x+=p.w;p.r+=.1;if(p.y>H&&Date.now()<end){p.y=-10;p.x=Math.random()*W}x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});
+    if(Date.now()<end+4000)cfRAF=requestAnimationFrame(fr);else stopConfetti()};fr()}
+function stopConfetti(){cancelAnimationFrame(cfRAF);const c=$('#confetti');if(c)c.hidden=true}
+
+/* ================= TIMER TICK ================= */
+let lastSec=-1;
+setInterval(()=>{if(document.hidden)return;const els=document.querySelectorAll('[data-tt]');if(!els.length||S.tt.status!=='running')return;
+  const r=ttRem(),s=Math.ceil(r/1000);els.forEach(e=>{e.textContent=s;e.classList.toggle('low',r<6000)});
+  if(s!==lastSec){lastSec=s;if(ROUTE==='screen'&&s<=5&&s>0)sTick();if(ROUTE==='screen'&&s===0)sNo()}},250);
+
+/* ================= HOST LOGIN (team pages) ================= */
+function hostLoginUI(){let el=document.getElementById('hostLogin');
+  if(IS_OWNER!==false||!ROOMC){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='hostLogin';el.dir='rtl';
+    el.innerHTML=`<button class="hl-btn" data-hl="open">🔑 دخول المقدم</button><div class="hl-box" hidden><b>دخول المقدم</b><span>غرفة ${esc(ROOMC)}</span><input id="hlpw" type="password" placeholder="كلمة مرور المقدم"><div class="hl-row"><button class="hl-go" data-hl="go">دخول</button><button data-hl="x">إلغاء</button></div><p id="hlmsg"></p></div>`;
+    document.body.appendChild(el)}
+  el.hidden=MYT!==null&&!BADKEY;
+  if(BADKEY){BADKEY=false;el.hidden=false;el.querySelector('.hl-box').hidden=false;el.querySelector('#hlmsg').textContent='كلمة المرور غير صحيحة، حاول مرة ثانية.'}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hl]');if(!b)return;const box=document.querySelector('#hostLogin .hl-box'),m=document.getElementById('hlmsg'),a=b.dataset.hl;
+  if(a==='open'){box.hidden=false;document.getElementById('hlpw').focus()}
+  else if(a==='x'){box.hidden=true;m.textContent=''}
+  else if(a==='go'){const pw=cleanPw(document.getElementById('hlpw').value);if(!S.hh){m.textContent='انتظر لحظة حتى يتصل الجهاز بالغرفة…';return}
+    if(hsh(pw)!==S.hh){m.textContent='كلمة المرور غير صحيحة.';return}
+    try{localStorage.setItem('tsh-k-'+ROOMC,pw);sessionStorage.removeItem('tsh-play-'+ROOMC)}catch(er){}location.href=location.pathname+'?r='+ROOMC+'&k='+pw+'#control'}});
+
+/* ================= EVENTS ================= */
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const id=e.target&&e.target.id;
+  if(id==='hlpw'){e.preventDefault();document.querySelector('[data-hl="go"]').click()}
+  if(id==='jpw'||id==='jcode'){e.preventDefault();joinHost()}if(id==='npw'){e.preventDefault();newRoom()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;unlockAudio();
+  const s=b.dataset.act,ix=s.indexOf(':'),a=ix<0?s:s.slice(0,ix),v=ix<0?'':s.slice(ix+1);
+  if(a==='newroom')return newRoom();
+  if(a==='lastroom'){let l='';try{l=localStorage.getItem('tsh-last')}catch(er){}if(l)location.href=location.pathname+'?r='+l;return}
+  if(a==='joinhost')return joinHost();
+  if(a==='gohome'){location.href=location.pathname;return}
+  if(a==='route')return setRoute(v);
+  if(a==='copy'){const m={p:linkFor('team',false),s:linkFor('screen',true),c:linkFor('control',true)};return copyTxt(m[v],b)}
+  if(a==='tab'){TAB=v;resetArm='';window.scrollTo(0,0);return renderControl()}
+  if(a==='pick'){MYT=+v;try{localStorage.setItem(SK('t'),v)}catch(er){}return after()}
+  if(a==='unpick'){MYT=null;try{localStorage.removeItem(SK('t'))}catch(er){}return after()}
+  if(a==='buzz')return pressBuzz();
+  if(a==='ed')return edAction(v.split(':'));
+  if(a==='arm'){if(resetArm===v){resetArm='';if(v==='reset')doAct('reset');else if(v==='finish')doAct('finish');else if(v.startsWith('sell'))doAct('sell',v.slice(4));return}
+    resetArm=v;renderControl();setTimeout(()=>{if(resetArm===v){resetArm='';renderControl()}},3500);return}
+  doAct(a,v);
+});
+
+/* ================= BOOT ================= */
+after();initNet(0);
+if(IS_OWNER){setInterval(()=>{if(S.tt.status==='running'&&ttRem()===0&&ROUTE==='control')commit(n=>{n.tt=TTI()})},1000)}
+</script>
+</body></html>
