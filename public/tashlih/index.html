@@ -76,6 +76,10 @@ input,select{font:inherit;color:var(--cream);background:var(--bg);border:1px sol
 /* ---------- shared bits ---------- */
 .car{background:linear-gradient(180deg,var(--bg3),var(--bg2));border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:grid;gap:2px;position:relative;overflow:hidden}
 .car .emo{font-size:34px;line-height:1.1}
+.ph{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#0006}
+.phs{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#0006}
+.phw{width:min(70vw,520px);aspect-ratio:16/9;object-fit:cover;border-radius:18px;border:4px solid var(--tc);margin:10px auto;display:block;box-shadow:0 0 50px var(--tc)}
+.credit{font-size:11px;color:var(--mute);opacity:.7;margin:4px 0 0}
 .car .nm{font-family:var(--display);font-weight:700;font-size:19px;line-height:1.3}
 .car .pr{font-family:var(--num);color:var(--hz);font-size:16px}
 .car.sold{border-color:var(--tc);opacity:.92}
@@ -200,16 +204,18 @@ input,select{font:inherit;color:var(--cream);background:var(--bg);border:1px sol
 <script>
 /* ================= DEFAULT CONTENT ================= */
 /* كل سيارة: سعرها + أعطالها = 6000 ريال (12 إجابة كاملة) حتى تكون عادلة، والفرق في توزيع المبلغ فقط */
+const WM=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width=640';
 const DEF_CARS=[
- {name:'كامري 2012',emo:'🚗',price:2000,f:[['الرديتر',1000],['الكفرات',1500],['البطارية',500],['المكيف',1000]]},
- {name:'كابرس 2005',emo:'🚘',price:1500,f:[['المكينة',2500],['القير',1500],['الصدام',500]]},
- {name:'هايلكس 2010',emo:'🛻',price:2500,f:[['الكلتش',1000],['الأنوار',500],['الفرامل',1500],['الزجاج الأمامي',500]]},
- {name:'لاندكروزر 2008',emo:'🚙',price:4000,f:[['الدفرنس',1500],['السلف',500]]},
- {name:'أكورد 2014',emo:'🚗',price:3000,f:[['الكمبيوتر',1500],['المساحات',500],['البوية',1000]]},
- {name:'سوناتا 2011',emo:'🚘',price:1000,f:[['المكينة',2000],['القير',1500],['الكفرات',1000],['الرديتر',500]]},
- {name:'يوكن 2009',emo:'🚐',price:3500,f:[['الدينمو',1000],['المكيف',1500]]},
- {name:'باترول 2007',emo:'🚙',price:2500,f:[['العادم',500],['الفرامل',1000],['البطارية',500],['المقصات',1500]]}
+ {name:'كامري 2014',emo:'🚗',img:WM('2014 Toyota Camry (ASV50R) Atara S sedan.jpg'),price:2000,f:[['الرديتر',1000],['الكفرات',1500],['البطارية',500],['المكيف',1000]]},
+ {name:'كابرس 2008',emo:'🚘',img:WM('2006-2009 Holden WM Statesman sedan 01.jpg'),price:1500,f:[['المكينة',2500],['القير',1500],['الصدام',500]]},
+ {name:'هايلكس 2010',emo:'🛻',img:WM('2010 Toyota Hilux (GGN25R) SR 4-door utility (2011-11-30) 01.jpg'),price:2500,f:[['الكلتش',1000],['الأنوار',500],['الفرامل',1500],['الزجاج الأمامي',500]]},
+ {name:'لاندكروزر 2011',emo:'🚙',img:WM('2011 Toyota Land Cruiser (UZJ200R) Sahara wagon (2011-11-18) 01.jpg'),price:4000,f:[['الدفرنس',1500],['السلف',500]]},
+ {name:'أكورد 2014',emo:'🚗',img:WM('2014 Honda Accord 2.4 i-VTEC sedan (2016-01-07) 01.jpg'),price:3000,f:[['الكمبيوتر',1500],['المساحات',500],['البوية',1000]]},
+ {name:'سوناتا 2011',emo:'🚘',img:WM('2011 Hyundai Sonata Hybrid -- 07-20-2011.jpg'),price:1000,f:[['المكينة',2000],['القير',1500],['الكفرات',1000],['الرديتر',500]]},
+ {name:'يوكن 2012',emo:'🚐',img:WM('10-14 GMC Yukon.jpg'),price:3500,f:[['الدينمو',1000],['المكيف',1500]]},
+ {name:'باترول 2008',emo:'🚙',img:WM('2008 Nissan Patrol (GU 6 MY08) Ti 03.jpg'),price:2500,f:[['العادم',500],['الفرامل',1000],['البطارية',500],['المقصات',1500]]}
 ];
+const CREDIT='صور السيارات من ويكيميديا كومنز: OSX وIFCAR (ملكية عامة)، EurovisionNim وMercurySable99 (CC BY-SA 4.0)';
 /* سؤال، الإجابة، ثلاثة خيارات خاطئة */
 const DEF_QS=[
  ['ما عاصمة اليابان؟','طوكيو',['أوساكا','كيوتو','سيول']],
@@ -316,17 +322,17 @@ let MYT=null;try{const v=localStorage.getItem(SK('t'));if(v!==null&&v!==''&&+v>=
 try{if(IS_OWNER)localStorage.setItem('tsh-last',ROOMC)}catch(e){}
 
 /* ================= SECRET (host only) ================= */
-function defSec(){return{v:1,cars:DEF_CARS.map(c=>({name:c.name,emo:c.emo,price:c.price,f:c.f.map(x=>({n:x[0],c:x[1]}))})),
+function defSec(){return{v:1,cars:DEF_CARS.map(c=>({name:c.name,emo:c.emo,img:c.img,price:c.price,f:c.f.map(x=>({n:x[0],c:x[1]}))})),
   qs:DEF_QS.map(q=>({q:q[0],a:q[1],o:q[2].slice()})),order:[],sentAt:0}}
 let C=null;
 if(IS_OWNER){try{const l=JSON.parse(localStorage.getItem(SK('sec'))||'null');if(l&&l.v===1)C=l}catch(e){}if(!C)C=defSec()}
 function ensureOrder(){if(!C.order||C.order.length!==C.qs.length||C.order.some(i=>i>=C.qs.length))C.order=shuffle(C.qs.map((_,i)=>i))}
-if(C)ensureOrder();
+if(C){ensureOrder();C.cars.forEach((c,i)=>{if(c.img===undefined)c.img=DEF_CARS[i]?DEF_CARS[i].img:''})}
 
 /* ================= PUBLIC STATE ================= */
 const CFG=(st=S)=>Object.assign({qp:500,hp:250,mode:'fast',reveal:'step',sell:50,time:30,start:0},st.cfg||{});
 const TTI=()=>({status:'idle',endsAt:0,dur:0});
-function pubCars(prev){return C.cars.map((c,i)=>{const o=prev&&prev[i]||{};return{name:c.name,emo:c.emo,price:c.price,owner:Number.isInteger(o.owner)?o.owner:null,rev:Array.isArray(o.rev)?o.rev.slice(0,c.f.length):[]}})}
+function pubCars(prev){return C.cars.map((c,i)=>{const o=prev&&prev[i]||{};return{name:c.name,emo:c.emo,img:c.img||'',price:c.price,owner:Number.isInteger(o.owner)?o.owner:null,rev:Array.isArray(o.rev)?o.rev.slice(0,c.f.length):[]}})}
 function fresh(cfg){const c=Object.assign({qp:500,hp:250,mode:'fast',reveal:'step',sell:50,time:30,start:0},cfg||{});
   return{v:1,n:4,cfg:c,teams:DEFN.map(n=>({name:n,bal:c.start,car:null,paid:0})),cars:C?pubCars(null):[],q:null,qi:0,turn:0,buzz:{id:'',open:false},tt:TTI(),fx:null,winner:null,final:null,sentAt:0,writer:'',hh:''}}
 let S={v:1,n:4,cfg:{},teams:DEFN.map(n=>({name:n,bal:0,car:null,paid:0})),cars:[],q:null,qi:0,turn:0,buzz:{id:'',open:false},tt:TTI(),fx:null,winner:null,final:null,sentAt:0,writer:'',hh:''};
@@ -549,7 +555,8 @@ function faultsHTML(ci,opts){opts=opts||{};const car=S.cars[ci];if(!car)return''
   if(opts.secret){const left=C.cars[ci].f.length-car.rev.length;if(left>0)h+=`<div class="flt hid">🔒 باقي ${left} ${left===1?'عطل مخفي':'أعطال مخفية'}: ${C.cars[ci].f.slice(car.rev.length).map(x=>esc(x.n)+' '+fmt(x.c)).join(' · ')}</div>`}
   else if(!(S.winner!==null&&S.teams[S.winner].car===ci&&!S.final))h+=`<div class="flt hid">🔒 أعطال مخفية؟</div>`;
   return h}
-function carCard(c,i){const o=c.owner;return `<div class="car ${o!==null?'sold '+TCLS(o):''}" data-own="${o!==null?tName(o):''}"><div class="emo">${c.emo}</div><div class="nm">${esc(c.name)}</div><div class="pr">${fmt(c.price)} <small style="font-family:var(--body);color:var(--mute)">ريال</small></div></div>`}
+const carImg=(c,cls)=>c.img?`<img class="${cls||'ph'}" src="${esc(c.img)}" alt="${esc(c.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'emo',textContent:'${esc(c.emo)}'}))">`:`<div class="emo">${c.emo}</div>`;
+function carCard(c,i){const o=c.owner;return `<div class="car ${o!==null?'sold '+TCLS(o):''}" data-own="${o!==null?tName(o):''}">${carImg(c)}<div class="nm">${esc(c.name)}</div><div class="pr">${fmt(c.price)} <small style="font-family:var(--body);color:var(--mute)">ريال</small></div></div>`}
 function qBlock(big){
   const q=S.q,cf=CFG();
   if(S.winner!==null)return '';
@@ -576,7 +583,7 @@ function renderScreen(){
    <div class="sgrid"><div class="qpanel">${S.winner!==null?`<div class="qwait">🏁 انتهت المسابقة</div>`:qBlock(true)}</div>
      <div class="standing">${st.map(({T,i})=>`<div class="tcard ${TCLS(i)} ${cf.mode==='turn'&&S.turn===i&&S.winner===null?'turn':''}"><div class="row"><span class="tn">${esc(T.name)}</span><span class="tb money">${fmt(T.bal)}</span></div>
        <div class="row"><span class="tcar">${T.car!==null?S.cars[T.car].emo+' '+esc(S.cars[T.car].name):'🚶 بدون سيارة'}</span>${T.car!==null?progHTML(T.car,false):''}</div></div>`).join('')}</div></div>
-   <div><h3 class="mtitle">🚧 سيارات التشليح</h3><div class="market">${S.cars.map(carCard).join('')}</div></div></div>`;
+   <div><h3 class="mtitle">🚧 سيارات التشليح</h3><div class="market">${S.cars.map(carCard).join('')}</div><p class="credit">${CREDIT}</p></div></div>`;
   winOverlay();
 }
 function winOverlay(){
@@ -586,7 +593,7 @@ function winOverlay(){
   const key=w+':'+(S.final?1:0);
   if(!ov){ov=document.createElement('div');ov.id='winov';ov.className='winov';document.body.appendChild(ov)}
   if(ov.dataset.k===key)return;ov.dataset.k=key;
-  ov.innerHTML=`<div class="${TCLS(w)}"><div class="w1">${S.final?'🏁 الترتيب النهائي… والأول':'🏆 صلّحوا سيارتهم بالكامل!'}</div><div class="w2">${esc(T.name)}</div>
+  ov.innerHTML=`<div class="${TCLS(w)}"><div class="w1">${S.final?'🏁 الترتيب النهائي… والأول':'🏆 صلّحوا سيارتهم بالكامل!'}</div>${car&&car.img?carImg(car,'phw'):''}<div class="w2">${esc(T.name)}</div>
     <div class="w3">${car?car.emo+' '+esc(car.name)+' · ':''}الرصيد ${fmt(T.bal)} ريال</div>
     ${S.final?`<div class="rank">${S.final.map((r,k)=>`<div class="${TCLS(r.i)}"><span>${k+1}. ${tName(r.i)}</span><span>${r.total?`${r.fixed} من ${r.total} أعطال`:S.teams[r.i].car!==null?'بدون أعطال':'بدون سيارة'}</span></div>`).join('')}</div>`:''}</div>`;
   confetti();
@@ -609,8 +616,8 @@ function renderTeam(){
   $('#app').innerHTML=`<div class="tm wrap ${TCLS(MYT)}">
    <div class="thead"><span class="tn">${esc(T.name)}</span><span class="tb money">${fmt(T.bal)}</span><span class="note">رصيدكم</span></div>
    <div class="tq">${qh}</div>
-   <div class="sec"><h3>🚗 سيارتكم</h3>${T.car!==null?`<div class="row"><span style="font-size:30px">${S.cars[T.car].emo}</span><b style="font-family:var(--display);font-size:22px">${esc(S.cars[T.car].name)}</b><span class="note">اشتريتوها بـ ${fmt(T.paid)}</span></div>${faultsHTML(T.car)}`:`<p class="note">ما عندكم سيارة. اجمعوا فلوس واطلبوا من المقدم يبيعكم وحدة من التشليح.</p>`}</div>
-   <div class="sec"><h3>🚧 التشليح</h3><div class="market">${S.cars.map(carCard).join('')}</div></div>
+   <div class="sec"><h3>🚗 سيارتكم</h3>${T.car!==null?`${S.cars[T.car].img?carImg(S.cars[T.car]):''}<div class="row"><span style="font-size:30px">${S.cars[T.car].emo}</span><b style="font-family:var(--display);font-size:22px">${esc(S.cars[T.car].name)}</b><span class="note">اشتريتوها بـ ${fmt(T.paid)}</span></div>${faultsHTML(T.car)}`:`<p class="note">ما عندكم سيارة. اجمعوا فلوس واطلبوا من المقدم يبيعكم وحدة من التشليح.</p>`}</div>
+   <div class="sec"><h3>🚧 التشليح</h3><div class="market">${S.cars.map(carCard).join('')}</div><p class="credit">${CREDIT}</p></div>
    <p class="note" style="text-align:center"><span class="conn connL">${connLabel()}</span> · <button class="tbtn" data-act="unpick">تغيير المجموعة</button></p></div>`;
   winOverlay();
 }
@@ -671,7 +678,7 @@ function ctlPlay(){
         <button class="b sm ${resetArm==='sell'+i?'hot':''}" data-act="arm:sell${i}" ${S.winner!==null?'disabled':''}>${resetArm==='sell'+i?`متأكد؟ يرجع لهم ${fmt(Math.round(T.paid*cf.sell/100/50)*50)}`:`💸 بيعها للتشليح (${cf.sell}%)`}</button>`:`<p class="note">بدون سيارة</p>`}</div>`}).join('')}</div></div>`;
   /* market */
   h+=`<div class="sec"><h3>🚧 سوق التشليح</h3><div class="grid2">${S.cars.map((c,ci)=>{const sc=C.cars[ci];const tot=sc.f.reduce((s,x)=>s+x.c,0);
-    return `<div class="tbox mk ${c.owner!==null?TCLS(c.owner):''}" style="${c.owner===null?'border-inline-start-color:var(--line)':''}"><div class="row"><span style="font-size:26px">${c.emo}</span><b style="font-family:var(--display);font-size:19px">${esc(c.name)}</b><span class="money" style="color:var(--hz)">${fmt(c.price)}</span></div>
+    return `<div class="tbox mk ${c.owner!==null?TCLS(c.owner):''}" style="${c.owner===null?'border-inline-start-color:var(--line)':''}"><div class="row">${c.img?carImg(c,'phs'):`<span style="font-size:26px">${c.emo}</span>`}<b style="font-family:var(--display);font-size:19px">${esc(c.name)}</b><span class="money" style="color:var(--hz)">${fmt(c.price)}</span></div>
       <div class="secret">🔒 ${sc.f.length} أعطال بـ ${fmt(tot)} · المجموع ${fmt(c.price+tot)} (${Math.ceil((c.price+tot)/cf.qp)} إجابة)</div>
       ${c.owner!==null?`<p class="note">مملوكة لـ <b style="color:var(--tc)">${tName(c.owner)}</b></p>`:`<div class="chips"><span class="lbl">بيع لـ:</span>${TEAMS().map((T,i)=>`<button class="chipb ${TCLS(i)}" data-act="buy:${i},${ci}" ${T.car!==null||T.bal<c.price||S.winner!==null?'disabled':''}>${esc(T.name)}</button>`).join('')}</div>`}</div>`}).join('')}</div></div>`;
   if(S.winner===null)h+=`<div class="row"><button class="b ${resetArm==='finish'?'hot':''}" data-act="arm:finish">${resetArm==='finish'?'متأكد؟ يعلن الترتيب حسب نسبة الإصلاح':'🏁 إنهاء الوقت وإعلان الترتيب'}</button></div>`;
@@ -681,6 +688,7 @@ function ctlCars(){const E=edGet();
   return `<div class="sec"><h3>🚗 السيارات وأعطالها</h3><p class="note">هذه البيانات سرية: ما تظهر للمجموعات إلا الأعطال اللي تنكشف بعد الشراء. أنصح يكون مجموع (السعر + الأعطال) متقارب لكل السيارات.</p>
    ${E.cars.map((c,i)=>{const tot=c.f.reduce((s,x)=>s+(+x.c||0),0);const sold=S.cars[i]&&S.cars[i].owner!==null;
      return `<div class="ed"><div class="r3"><input data-ed="car:${i}:emo" value="${esc(c.emo)}" style="text-align:center;font-size:22px"><input data-ed="car:${i}:name" value="${esc(c.name)}" placeholder="اسم السيارة"><input class="n" data-ed="car:${i}:price" value="${c.price}" inputmode="numeric" placeholder="السعر"></div>
+     <div class="row">${c.img?carImg(c,'phs'):''}<input data-ed="car:${i}:img" value="${esc(c.img||'')}" placeholder="رابط صورة السيارة (اختياري)" style="flex:1;direction:ltr"></div>
      <span class="lbl">الأعطال بالترتيب اللي تنكشف فيه:</span>
      ${c.f.map((f,j)=>`<div class="r2"><input data-ed="f:${i}:${j}:n" value="${esc(f.n)}" placeholder="العطل"><input class="n" data-ed="f:${i}:${j}:c" value="${f.c}" inputmode="numeric" placeholder="التكلفة"><button class="b sm" data-act="ed:fdel:${i}:${j}">✕</button></div>`).join('')}
      <div class="row"><button class="b sm" data-act="ed:fadd:${i}">+ عطل</button><span class="note">المجموع: <b class="num" data-sum="${i}">${fmt((+c.price||0)+tot)}</b></span>${sold?'<span class="note" style="color:var(--hz)">مبيعة الآن</span>':`<button class="b sm" data-act="ed:cdel:${i}">حذف السيارة</button>`}</div></div>`}).join('')}
@@ -721,13 +729,13 @@ document.addEventListener('change',e=>{const el=e.target;if(!el.dataset.set)retu
 function edAction(p){const E=edGet();const msg=t=>{const m=$('#edmsg');if(m)m.textContent=t};
   if(p[0]==='fadd'){E.cars[+p[1]].f.push({n:'',c:500})}
   else if(p[0]==='fdel'){E.cars[+p[1]].f.splice(+p[2],1)}
-  else if(p[0]==='cadd'){E.cars.push({name:'سيارة جديدة',emo:'🚗',price:2000,f:[{n:'',c:1000}]})}
+  else if(p[0]==='cadd'){E.cars.push({name:'سيارة جديدة',emo:'🚗',img:'',price:2000,f:[{n:'',c:1000}]})}
   else if(p[0]==='cdel'){E.cars.splice(+p[1],1)}
   else if(p[0]==='qadd'){E.qs.unshift({q:'',a:'',o:['','','']})}
   else if(p[0]==='qdel'){E.qs.splice(+p[1],1)}
   else if(p[0]==='undo'){ED=null}
   else if(p[0]==='save'){
-    const cars=E.cars.map(c=>({name:String(c.name).trim()||'سيارة',emo:String(c.emo).trim()||'🚗',price:Math.max(0,+c.price||0),f:c.f.filter(f=>String(f.n).trim()).map(f=>({n:String(f.n).trim(),c:Math.max(0,+f.c||0)}))}));
+    const cars=E.cars.map(c=>({name:String(c.name).trim()||'سيارة',emo:String(c.emo).trim()||'🚗',img:/^https?:\/\//.test(String(c.img||'').trim())?String(c.img).trim():'',price:Math.max(0,+c.price||0),f:c.f.filter(f=>String(f.n).trim()).map(f=>({n:String(f.n).trim(),c:Math.max(0,+f.c||0)}))}));
     const qs=E.qs.filter(q=>String(q.q).trim()&&String(q.a).trim()).map(q=>({q:String(q.q).trim(),a:String(q.a).trim(),o:q.o.map(x=>String(x||'').trim())}));
     if(!cars.length){msg('لازم تكون فيه سيارة وحدة على الأقل.');return}if(!qs.length){msg('لازم يكون فيه سؤال واحد على الأقل.');return}
     /* لا نحذف سيارة مبيعة */
@@ -820,6 +828,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 });
 
 /* ================= BOOT ================= */
+if(IS_OWNER&&S.cars.some(c=>c.img===undefined)){S.cars=pubCars(S.cars)}
 after();initNet(0);
 if(IS_OWNER){setInterval(()=>{if(S.tt.status==='running'&&ttRem()===0&&ROUTE==='control')commit(n=>{n.tt=TTI()})},1000)}
 </script>
