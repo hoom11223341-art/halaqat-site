@@ -15,7 +15,7 @@ img{max-width:100%}
   --stage:#0d0a24; --stage2:#17123a; --stage3:#231c52; --line:#3a3170;
   --tile:#0e6a70; --tile2:#0a4e53; --tileface:#fff4dc;
   --brass:#f5c451; --cream:#fff4dc; --mute:#a29cd0; --x:#ff3347;
-  --t1:#ff8a3d; --t2:#35c3ff; --t3:#7ee06b; --t4:#ff5fa8;
+  --t1:#ff8a3d; --t2:#35c3ff; --t3:#7ee06b; --t4:#ff5fa8; --t5:#ffd23f; --t6:#b18cff; --t7:#2ee6d6; --t8:#ff6b6b; --t9:#9be15d; --t10:#f78fe0;
   --display:'Marhey','Tajawal',system-ui,sans-serif;
   --body:'Tajawal',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
   --num:'Bungee','Tajawal',ui-monospace,monospace;
@@ -111,7 +111,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .playing{font-family:var(--display);font-size:clamp(20px,2vw,30px);line-height:1.2}
 .steal{font-family:var(--display);color:var(--x);font-size:26px;animation:blinkx 1s infinite}
 @keyframes blinkx{50%{opacity:.35}}
-.podiums{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
+.podiums{display:grid;grid-template-columns:repeat(var(--cols,var(--n)),minmax(0,1fr));gap:12px}
+.podiums.many .pod{padding:6px 12px}.podiums.many .pod .nm{font-size:clamp(16px,1.6vw,26px)}.podiums.many .pod .sc{font-size:clamp(22px,2.2vw,38px)}
 .pod{position:relative;background:var(--stage2);border:2px solid var(--line);border-radius:16px 16px 6px 6px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;overflow:hidden;transition:transform .3s,border-color .3s}
 .pod::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--c)}
 .pod .nm{font-family:var(--display);font-weight:700;font-size:clamp(20px,2.2vw,34px);line-height:1.15;color:var(--c);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -211,7 +212,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .ab .p{font-family:var(--num);color:var(--brass)}
 .ab.done{background:var(--stage3);border-color:var(--line);color:var(--mute);text-decoration:line-through}
 .xbtn{font-family:var(--num);font-size:30px;min-height:64px}
-.tsel{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px}
+.tsel{display:grid;grid-template-columns:repeat(min(var(--n),5),minmax(0,1fr));gap:6px}
 .tsel .b{color:#120d33;font-family:var(--display);font-size:17px;min-height:46px;opacity:.55;padding:6px}
 .tsel .b.on{opacity:1;outline:3px solid var(--cream)}
 .trow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding-block:6px;border-bottom:1px solid var(--line)}
@@ -258,7 +259,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .pad-top{display:flex;align-items:center;gap:12px;justify-content:space-between}
 .pad-st{font-family:var(--display);font-size:22px;text-align:center;flex:1}
 .pad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))}
-.padb{position:relative;border-radius:26px;min-height:38vh;display:grid;place-items:center;align-content:center;gap:4px;
+.padb{position:relative;border-radius:26px;min-height:calc(76vh / var(--rows,2));display:grid;place-items:center;align-content:center;gap:4px;
   background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 75%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 55%,#000));
   box-shadow:0 10px 0 color-mix(in srgb,var(--c) 40%,#000);color:#120d33;transition:transform .06s,filter .2s}
 .padb:active{transform:translateY(8px);box-shadow:0 2px 0 color-mix(in srgb,var(--c) 40%,#000)}
@@ -269,7 +270,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .padb.live{animation:ready 1s infinite}
 .padb.won{filter:none;outline:6px solid var(--cream);outline-offset:4px;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
 .padb.lost{filter:grayscale(.9) brightness(.35)}
-@media (max-width:640px){.padb{min-height:36vh}}
+@media (max-width:640px){.padb{min-height:calc(72vh / var(--rows,2))}}
 @media (max-width:900px){
   .arena{grid-template-columns:1fr 1fr}
   .arena .marquee{grid-column:1 / -1;grid-row:1}
@@ -277,7 +278,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 }
 @media (max-width:640px){
   .tiles{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none}
-  .podiums{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .podiums,.podiums.many{grid-template-columns:repeat(2,minmax(0,1fr))}
   .brow{grid-template-columns:34px 1fr 80px;gap:8px}
   .brow .bar{grid-column:1 / -1;grid-row:2;height:18px}
   .brow .sc{font-size:28px}
@@ -371,8 +372,10 @@ let R=structuredClone(DEF_R),G=structuredClone(DEF_G),qsVer=0;
 const NA=8;
 const RD=()=>R[Math.min(S.r,R.length-1)];
 const GOAL=150,GDUR=[20000,25000];
-const TC=['var(--t1)','var(--t2)','var(--t3)','var(--t4)'];
-const DEF=['آل عزم','آل قوة','آل كرم','آل حزم'];
+const NMAX=10;
+const TC=Array.from({length:NMAX},(_,i)=>`var(--t${i+1})`);
+const DEF=['آل عزم','آل قوة','آل كرم','آل حزم','آل فخر','آل نصر','آل مجد','آل شموخ','آل همة','آل عز'];
+function normT(st){if(!st||!Array.isArray(st.teams))return st;while(st.teams.length<NMAX)st.teams.push({name:DEF[st.teams.length],score:0});if(!Array.isArray(st.out))st.out=[];while(st.out.length<NMAX)st.out.push(false);return st}
 const multName=m=>m===1?'نقاط عادية':m===2?'نقاط مضاعفة ×2':'نقاط ثلاثية ×3';
 
 /* ================= STATE ================= */
@@ -387,8 +390,8 @@ function ttRem(){const t=S.tt||TTI();if(t.status==='running')return Math.max(0,t
 function goodCount(st){let c=0;(st.rev||[]).forEach((v,i)=>{if(v&&!(st.revGhost&&st.revGhost[i]))c++});return c}
 /* award helper used by actions (n = draft state) */
 function doAward(n,i,extra){n.teams[i].score+=n.bank;n.fx=fxN(Object.assign({kind:'award',team:i,pts:n.bank},extra||{}));n.awarded=true;n.playing=i;n.stealer=null;n.buzz.open=false;n.tt=TTI()}
-const canBuzz=(i,st=S)=>!(st.out&&st.out[i])&&!(st.buzz&&st.buzz.steal&&st.buzz.excl===i);
-function fresh(){return{v:1,out:[false,false,false,false],stealer:null,tt:{status:'idle',endsAt:0,rem:0,dur:0},cfg:{turn:60,steal:15,goal:4},view:'intro',n:4,teams:DEF.map(n=>({name:n,score:0})),r:0,rev:[],strikes:0,bank:0,awarded:false,playing:null,
+const canBuzz=(i,st=S)=>Number.isInteger(i)&&i>=0&&i<(st.n||4)&&!(st.out&&st.out[i])&&!(st.buzz&&st.buzz.steal&&st.buzz.excl===i);
+function fresh(){return{v:1,out:Array(NMAX).fill(false),stealer:null,tt:{status:'idle',endsAt:0,rem:0,dur:0},cfg:{turn:60,steal:15,goal:4},view:'intro',n:4,teams:DEF.map(n=>({name:n,score:0})),r:0,rev:[],strikes:0,bank:0,awarded:false,playing:null,
   buzz:{id:'',open:false,team:null},fx:null,g:freshG(),sentAt:0,writer:''}}
 let S=fresh();
 let ROUTE=(location.hash||'').replace('#','');
@@ -406,9 +409,9 @@ if(PLAYER_LOCK){ROUTE='buzz';try{history.replaceState(null,'','#buzz');history.p
   window.addEventListener('popstate',()=>{try{history.pushState({w:1},'','#buzz')}catch(e){}})}
 let IS_OWNER=ROOMC?(HK?true:false):null;
 const SK=k=>'wfb-'+k+'-'+ROOMC;
-let MYT=null;try{const v=localStorage.getItem(SK('t'));if(v!==null&&v!==''&&+v>=0&&+v<4)MYT=+v}catch(e){}
+let MYT=null;try{const v=localStorage.getItem(SK('t'));if(v!==null&&v!==''&&+v>=0&&+v<NMAX)MYT=+v}catch(e){}
 let myBuzz={id:'',won:null};
-try{const l=JSON.parse(localStorage.getItem(SK('s'))||'null');if(l&&l.v===1)S=l}catch(e){}
+try{const l=JSON.parse(localStorage.getItem(SK('s'))||'null');if(l&&l.v===1)S=normT(l)}catch(e){}
 if(IS_OWNER&&!S.hh)S.hh=hsh(HK);
 canWrite=!!IS_OWNER;
 try{if(IS_OWNER)localStorage.setItem('wfb-last',ROOMC)}catch(e){}
@@ -477,7 +480,7 @@ function initNet(bi){
       if(d.writer===CID)return;
       if(d.sentAt===S.sentAt&&d.writer===S.writer)return;
       if(!init)skew=d.sentAt-Date.now();
-      S=d;if(init)lastFx=S.fx&&S.fx.id;after();
+      S=normT(d);if(init)lastFx=S.fx&&S.fx.id;after();
     }else if(k==='qs'){if(d.writer===CID)return;try{localStorage.setItem(SK('q'),JSON.stringify(d))}catch(e){}applyQs(d)}
     else if(k==='buzz'){if(typeof d.id==='string'&&Number.isInteger(d.team))onBuzzSeen(d.id,d.team)}
   });
@@ -618,7 +621,7 @@ function renderScreen(){
   if(S.view==='round')updateRound();
   if(S.view==='gold')updateGold();
   const lead=Math.max(...TEAMS().map(t=>t.score));
-  const pods=$('#pods');pods.style.setProperty('--n',S.n);pods.hidden=S.view==='scores'||S.view==='winner';
+  const pods=$('#pods');pods.style.setProperty('--n',S.n);pods.style.setProperty('--cols',S.n>5?Math.ceil(S.n/2):S.n);pods.classList.toggle('many',S.n>5);pods.hidden=S.view==='scores'||S.view==='winner';
   pods.innerHTML=TEAMS().map((t,i)=>`<div class="pod ${(S.playing===i||S.stealer===i)&&S.view==='round'||S.view==='gold'&&S.g.team===i?'on':''} ${lead>0&&t.score===lead&&!isOut(i)?'lead':''} ${isOut(i)?'out':''}" style="--c:${TC[i]}"><span class="nm">${esc(t.name)}</span><span class="sc">${isOut(i)?'<small>خارج</small>':t.score}</span></div>`).join('');
   const host=$('#drawerHost');
   if(drawer&&!$('#drawerIn'))host.innerHTML='<aside class="drawer" dir="rtl"><div id="drawerIn"></div></aside>';
@@ -754,7 +757,7 @@ function renderControl(root){
        <label><i style="background:var(--brass)"></i><select id="cfg-turn" aria-label="وقت الدور">${[30,45,60,90,120].map(k=>`<option value="${k}" ${CFG().turn===k?'selected':''}>وقت الدور: ${k} ثانية</option>`).join('')}</select></label>
        <label><i style="background:var(--x)"></i><select id="cfg-steal" aria-label="وقت السرقة">${[10,15,20,30].map(k=>`<option value="${k}" ${CFG().steal===k?'selected':''}>وقت السرقة: ${k} ثانية</option>`).join('')}</select></label>
        <label><i style="background:var(--t3)"></i><select id="cfg-goal" aria-label="هدف الجولة">${[3,4,5,6,8].map(k=>`<option value="${k}" ${CFG().goal===k?'selected':''}>${k===8?'لازم يكشف الثماني كلها':`يفوز بالجولة عند ${k} إجابات صحيحة`}</option>`).join('')}</select></label>
-       <label><i style="background:var(--mute)"></i><select id="nsel" aria-label="عدد المتسابقين">${[2,3,4].map(k=>`<option value="${k}" ${S.n===k?'selected':''}>${k} متسابقين</option>`).join('')}</select></label>
+       <label><i style="background:var(--mute)"></i><select id="nsel" aria-label="عدد المتسابقين">${[2,3,4,5,6,7,8,9,10].map(k=>`<option value="${k}" ${S.n===k?'selected':''}>${k} متسابقين</option>`).join('')}</select></label>
        ${TEAMS().map((t,i)=>`<label><i style="background:${TC[i]}"></i><input id="tname${i}" data-team="${i}" value="${esc(t.name)}" maxlength="16" aria-label="اسم المتسابق ${i+1}"></label>`).join('')}</div>
      <p class="note">نقاط الإجابة تُضرب في مضاعف الجولة وتتجمع في «نقاط اللوحة»، ثم تمنحها للمتسابق الفائز بالجولة.</p>
    </details></div>`;
@@ -863,7 +866,7 @@ document.addEventListener('input',e=>{
 /* ================= SHARED BUZZER PAD (one owner device for everyone) ================= */
 function renderPad(){
   const app=$('#app'),bz=S.buzz,live=S.view==='round'&&bz.open&&bz.team===null;
-  const h=`<div class="pad" style="--n:${S.n}">
+  const h=`<div class="pad" style="--n:${S.n};--rows:${Math.ceil(S.n/2)}">
     <div class="pad-top wrap"><span class="brand" style="font-size:26px">وش في بالهم؟</span><span class="pad-st">${S.view!=='round'?'استعدّوا':bz.team!==null?`<b style="color:${TC[bz.team]}">${esc(S.teams[bz.team].name)}</b> ${bz.steal?'يحاول يسرق':'ضغطوا أولًا'}`:bz.open?(bz.steal?'<b style="color:var(--x)">فرصة سرقة!</b>':'<b style="color:var(--brass)">اضغط!</b>'):'انتظروا المقدم'}</span><button class="tbtn" data-act="route:">خروج</button></div>
     <div class="pad-grid">${TEAMS().map((t,i)=>{const can=live&&canBuzz(i),won=bz.team===i,why=isOut(i)?'خارج':(bz.steal&&bz.excl===i&&bz.open)?'انتهت محاولاتك':'';
       return `<button class="padb ${can?'live':''} ${won?'won':''} ${bz.team!==null&&!won?'lost':''}" style="--c:${TC[i]}" data-act="padb:${i}" ${can?'':'disabled'}><span class="nm">${esc(t.name)}</span><span class="sub">${won?'الأسرع!':why||(can?'اضغط':'')}</span><span class="k num">${i+1}</span></button>`}).join('')}</div></div>`;
@@ -876,7 +879,7 @@ function padBuzz(i){
 }
 document.addEventListener('keydown',e=>{
   if(!(ROUTE==='pad'||ROUTE==='screen'))return;const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='SELECT')return;
-  const k='1234'.indexOf(e.key);if(k>=0&&k<S.n){e.preventDefault();padBuzz(k)}
+  const k='1234567890'.indexOf(e.key);if(k>=0&&k<S.n){e.preventDefault();padBuzz(k)}
 });
 
 /* ================= BUZZER ================= */
@@ -915,7 +918,7 @@ const ACT={
   'bz-open':()=>commit(n=>{n.buzz={id:rid(),open:true,team:null};n.stealer=null;n.tt=TTI()}),
   'bz-steal':()=>commit(n=>{if(!hasP(n.playing))return false;n.buzz={id:rid(),open:true,team:null,steal:true,excl:n.playing};n.stealer=null;n.strikes=3;n.tt=TTI()}),
   out:v=>{const i=+v,k='out'+i;if(!isOut(i)&&resetArm!==k){resetArm=k;after();setTimeout(()=>{if(resetArm===k){resetArm='';after()}},3500);return}resetArm='';
-    commit(n=>{n.out=n.out||[false,false,false,false];n.out[i]=!n.out[i];if(n.out[i]){if(n.playing===i)n.playing=null;if(n.stealer===i)n.stealer=null;n.fx=fxN({kind:'out',team:i})}})},
+    commit(n=>{normT(n);n.out[i]=!n.out[i];if(n.out[i]){if(n.playing===i)n.playing=null;if(n.stealer===i)n.stealer=null;n.fx=fxN({kind:'out',team:i})}})},
   'bz-close':()=>commit(n=>{n.buzz.open=false}),
   play:v=>commit(n=>{n.playing=n.playing===+v?null:+v}),
   rev:v=>commit(n=>{let i;const ri=Math.min(n.r,R.length-1),a=R[ri].a[i=+v];if(!a||n.rev[i])return false;n.rev[i]=true;n.revGhost=n.revGhost||[];
@@ -977,7 +980,7 @@ document.addEventListener('toggle',e=>{if(e.target.id==='setDet')setOpen=e.targe
 document.addEventListener('change',e=>{
   if(!canWrite)return;
   if(/^cfg-(turn|steal|goal)$/.test(e.target.id)){const k=e.target.id.slice(4),v=+e.target.value;commit(n=>{n.cfg=Object.assign({turn:60,steal:15,goal:4},n.cfg||{});n.cfg[k]=v});return}
-  if(e.target.id==='nsel'){const k=+e.target.value;commit(n=>{n.n=k;if(n.playing!==null&&n.playing>=k)n.playing=null;if(n.g.team!==null&&n.g.team>=k)n.g.team=null});return}
+  if(e.target.id==='nsel'){const k=+e.target.value;commit(n=>{normT(n);n.n=k;if(n.playing!==null&&n.playing>=k)n.playing=null;if(n.g.team!==null&&n.g.team>=k)n.g.team=null});return}
   const i=e.target.dataset&&e.target.dataset.team;if(i===undefined)return;
   const val=e.target.value.trim().slice(0,16)||DEF[+i];e.target.blur();commit(n=>{n.teams[+i].name=val});
 });
