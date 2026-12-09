@@ -340,6 +340,14 @@ button.ms,a.ms{cursor:pointer}button.ms:hover,a.ms:hover{border-color:var(--acce
 :root[data-theme="light"]{color-scheme:light}
 .thb{display:inline-flex;align-items:center;gap:6px}
 .thb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* remaining table */
+table.remt{table-layout:fixed;min-width:860px}
+table.remt td{white-space:normal;vertical-align:middle}table.remt th{white-space:nowrap;vertical-align:middle}table.remt .pill{white-space:nowrap}
+table.remt td.l{text-align:right}
+table.remt td.lvc{text-align:center}
+.lvw{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px}
+.lvw .pill,.lvw .tag{white-space:nowrap}
 </style>
 
 <script>(function(){try{var t=localStorage.getItem("zb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}})();</script>
@@ -975,6 +983,7 @@ const REPCSS=`@font-face{font-family:'LatinDigits';src:local('Arial'),local('Hel
 .rpage .gcols{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.rpage .gc{border:1px solid #e0d5c2;border-radius:10px;padding:7px 9px;background:#fbf8f3;break-inside:avoid}.rpage .gc h4{margin:0 0 6px;font-size:12.5px;display:flex;justify-content:space-between;color:#27323c}.rpage .gc.ok2{border-top:4px solid #3b8a5c}.rpage .gc.bad2{border-top:4px solid #9d3f31}.rpage .gc.wt2{border-top:4px solid #c5a572}.rpage .gc .chips span{font-size:10.5px;padding:0 7px}
 .rpage .hsec{margin:6px 0 4px;padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,#27323c,#3d5266);color:#fff;border-bottom:4px solid #c5a572}.rpage .hsec h1{margin:0;font-size:19px}.rpage .hsec span{font-size:12px;color:#e8dcc4}
 .rpage .hq3{margin:10px 0 14px}.rpage .hq3 h3{margin:0 0 5px;padding:6px 12px;border-radius:8px;background:#f1e8d8;border-right:4px solid #c5a572;font-size:13.5px;color:#27323c;break-after:avoid}.rpage .hq3 h3 small{font-weight:500;font-size:11px;color:#6b7782;margin-right:8px}
+.rpage .lvw{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:3px}.rpage .lvw .tag,.rpage td .tag{white-space:nowrap}
 .rpage .note2{background:#fbf6ea;border:1px solid #ecdcb6;border-right:4px solid #c5a572;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:12px;color:#3a454f}`;
 const gk=g=>g>=.9?'ex':g>=.8?'vg':g>=.7?'gd':'fl',gbar=g=>g>=.9?'g':g>=.8?'b':g>=.7?'y':'r';
 function repHead(title,meta){const logo=(document.querySelector('.logo img')||{}).src||'';
@@ -1551,16 +1560,16 @@ function vRemaining(C){
   <select id="rg" aria-label="طريقة العرض"><option value="h" ${ui.rg==='h'?'selected':''}>مجمّعة حسب الحلقة</option><option value="l" ${ui.rg==='l'?'selected':''}>قائمة واحدة</option></select>
   <button class="btn ghost sm" data-act="exportRemaining">تصدير (CSV)</button><button class="btn sm" data-act="reportRemaining">تقرير PDF</button></div>
  <div id="rbody"></div><p class="cnt" id="rcnt" aria-live="polite"></p></section>`}
-const remHead=showH=>`<thead><tr><th>#</th><th>الطالب</th>${showH?'<th>الحلقة</th>':''}<th>المنهج</th><th>المستوى الحالي</th><th>المنجز</th><th>المتبقي</th><th>المستويات المتبقية</th><th>أقرب موعد</th><th>الحالة</th></tr></thead>`;
+const remHead=(showH,rep)=>`${rep?'<colgroup><col style="width:5%"><col style="width:22%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:6%"><col style="width:22%"><col style="width:9%"><col style="width:13%"></colgroup>':`<colgroup><col style="width:44px"><col style="width:26%">${showH?'<col style="width:13%">':''}<col style="width:74px"><col style="width:110px"><col style="width:70px"><col style="width:64px"><col><col style="width:96px"><col style="width:104px"></colgroup>`}<thead><tr><th>#</th><th>الطالب</th>${showH?'<th>الحلقة</th>':''}<th>المنهج</th><th>المستوى الحالي</th><th>المنجز</th><th>المتبقي</th><th>المستويات المتبقية</th><th>أقرب موعد</th><th>الحالة</th></tr></thead>`;
 function remRows(r,showH,rep){return r.map((o,k)=>{const s=o.s,x=o.x;
  return `<tr><td>${k+1}</td><td class="l">${rep?esc(s.name):`<button class="lnk" data-act="openStudent" data-id="${esc(s.id)}">${esc(s.name)}</button>`}</td>${showH?`<td>${esc(s.halaqa)}</td>`:''}<td>${ORD[s.curriculum-1]||s.curriculum}</td><td>${s.level}</td><td>${x.D.length}/${s.tests.length}</td><td><b>${x.P.length}</b></td>
- <td class="wrapc" style="text-align:right">${x.P.map(t=>`<span class="${rep?'tag':'pill'} ${t.d?(t.d<todayISO()?'bad':'ok'):''}" title="${esc(rangeTxt(s.curriculum,t.l))}">${t.l} ${t.t==='n'?'جديد':'مراجعة'}${t.d?' · '+dl(t.d):''}</span>`).join(' ')}</td>
+ <td class="lvc"><span class="lvw">${x.P.map(t=>`<span class="${rep?'tag':'pill'} ${t.d?(t.d<todayISO()?'bad':'ok'):''}" title="${esc(rangeTxt(s.curriculum,t.l))}">${t.l} ${t.t==='n'?'جديد':'مراجعة'}${t.d?' · '+dl(t.d):''}</span>`).join('')}</span></td>
  <td>${x.nx?dl(x.nx.d):'—'}</td><td><span class="${rep?'tag':'pill'} ${x.st[0]}">${x.st[1]}</span></td></tr>`}).join('')}
 function fillRemaining(C){const r=remList(C),all=active().filter(s=>s.tests.some(t=>!t.c)),today=todayISO();
  const tot=all.reduce((a,s)=>a+s.tests.filter(t=>!t.c).length,0),late=all.filter(s=>s.tests.some(t=>!t.c&&t.d&&t.d<today)).length,nod=all.filter(s=>s.tests.some(t=>!t.c&&!t.d)).length,sch=all.filter(s=>s.tests.some(t=>!t.c&&t.d&&t.d>=today)).length;
  const b=(f,v,l,c)=>`<button type="button" class="ms ${c||''}" data-act="remF" data-f="${f}" ${ui.rf===f?'style="border-color:var(--accent-text)"':''}><b>${v}</b><span>${l}</span></button>`;
  $('rstats').innerHTML=b('',all.length,'طالبًا متبقٍّ لهم')+`<div class="ms"><b>${tot}</b><span>مستوى متبقٍّ</span></div>`+b('late',late,'فات موعدهم',late?'bad':'')+b('nodate',nod,'بلا موعد')+b('sched',sch,'لهم موعد قادم','ok')+b('none',all.filter(s=>!s.tests.some(t=>t.c)).length,'لم يُختبروا بعد');
- const tb=(rows,showH)=>`<div class="tscroll"><table>${remHead(showH)}<tbody>${rows.length?remRows(rows,showH):'<tr><td colspan="10" class="empty">لا يوجد طلاب بهذه التصفية.</td></tr>'}</tbody></table></div>`;
+ const tb=(rows,showH)=>`<div class="tscroll"><table class="remt">${remHead(showH)}<tbody>${rows.length?remRows(rows,showH):'<tr><td colspan="10" class="empty">لا يوجد طلاب بهذه التصفية.</td></tr>'}</tbody></table></div>`;
  if(ui.rg==='l'||!r.length)$('rbody').innerHTML=tb(r,true);
  else $('rbody').innerHTML=C.halaqat.map(h=>{const g=r.filter(o=>o.s.halaqa===h.name);if(!g.length)return '';return `<div class="panel" style="margin-bottom:14px;padding:16px"><div class="ph" style="margin-bottom:10px"><h3>${esc(h.name)} <small>المعلم: ${esc(h.teacher||'—')} · ${g.length} طالب · ${g.reduce((a,o)=>a+o.x.P.length,0)} مستوى متبقٍّ</small></h3><a href="#halaqa-${C.halaqat.indexOf(h)}">الحلقة ←</a></div>${tb(g,false)}</div>`}).join('');
  $('rcnt').textContent=`${r.length} طالبًا · ${r.reduce((a,o)=>a+o.x.P.length,0)} مستوى متبقٍّ`}
@@ -1570,7 +1579,7 @@ acts.exportRemaining=function(){const C=cfg(),rows=[['الطالب','الحلق�
 acts.reportRemaining=function(){const C=cfg(),r=remList(C),yr=iso=>dl(iso)+' '+iso.slice(0,4),h=+ui.rh>=0?C.halaqat[+ui.rh]:null,tot=r.reduce((a,o)=>a+o.x.P.length,0);
  const body=repHead('تقرير الطلاب المتبقي لهم مستويات',[esc(C.term),h?'الحلقة: '+esc(h.name):'كل الحلقات',`تاريخ التقرير: ${yr(todayISO())}`])+`
  <div class="kpis"><div><b>${r.length}</b><span>طالبًا</span></div><div><b>${tot}</b><span>مستوى متبقٍّ</span></div><div><b>${r.filter(o=>o.x.late).length}</b><span>فات موعدهم</span></div><div><b>${r.filter(o=>o.x.nod).length}</b><span>بلا موعد</span></div></div>
- ${C.halaqat.map(hh=>{const g=r.filter(o=>o.s.halaqa===hh.name);if(!g.length)return '';return `<div class="hq3"><h3>${esc(hh.name)} <small>المعلم: ${esc(hh.teacher||'—')} · ${g.length} طالب · ${g.reduce((a,o)=>a+o.x.P.length,0)} مستوى</small></h3><table>${remHead(false)}<tbody>${remRows(g,false,true)}</tbody></table></div>`}).join('')||'<p class="n">لا يوجد طلاب.</p>'}
+ ${C.halaqat.map(hh=>{const g=r.filter(o=>o.s.halaqa===hh.name);if(!g.length)return '';return `<div class="hq3"><h3>${esc(hh.name)} <small>المعلم: ${esc(hh.teacher||'—')} · ${g.length} طالب · ${g.reduce((a,o)=>a+o.x.P.length,0)} مستوى</small></h3><table style="table-layout:fixed">${remHead(false,true)}<tbody>${remRows(g,false,true)}</tbody></table></div>`}).join('')||'<p class="n">لا يوجد طلاب.</p>'}
  <div class="ft">أُعدّ هذا التقرير من نظام متابعة الحلقات بتاريخ ${yr(todayISO())}</div>`;
  showReport('تقرير الطلاب المتبقي لهم مستويات','remaining-report.html',body);if(repState)repState.to={}};
 
