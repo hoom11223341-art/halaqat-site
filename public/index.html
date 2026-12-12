@@ -466,7 +466,7 @@ const MON=['يناير','فبراير','مارس','أبريل','مايو','يو�
 const ORD=['الأول','الثاني','الثالث','الرابع'];
 const STATUS=['نشط','منسحب','منقول','متخرج'];
 const WL={3:'3 أجزاء',1.5:'جزء ونصف',1:'جزء واحد',.5:'نصف جزء'};
-const TABS=[['overview','نظرة عامة'],['halaqat','الحلقات'],['finishers','أتموا المستويات'],['remaining','المتبقي لهم'],['students','الطلاب'],['tests','الاختبارات'],['targets','المستهدفات'],['settings','الإعدادات']];
+const TABS=[['overview','نظرة عامة'],['halaqat','الحلقات'],['finishers','أتموا المستويات'],['remaining','المتبقي لهم'],['failed','غير المجتازين'],['students','الطلاب'],['tests','الاختبارات'],['targets','المستهدفات'],['settings','الإعدادات']];
 const IC={
  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
  book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
@@ -498,7 +498,7 @@ function curOpts(v){return '<option value="">كل المناهج</option>'+[1,2,
 /* ---------- الحالة ---------- */
 let db=null,usr=null,dlc=null,canWrite=true,dbOk=false;
 const st={students:{},cfg:null,cfgExists:false,sLoaded:false,cLoaded:false};
-const ui={tab:'overview',q:'',halaqa:'-1',status:'نشط',tdate:'',sh:'-1',sq:'',hi:0,hst:'نشط',hsel:new Set(),cur:'',tc:'',th:'-1',ts:'',pc:'',hcur:'',fh:'-1',fc:'',fq:'',hcomp:'',srem:'',rh:'-1',rc:'',rq:'',rf:'',rg:'h'};
+const ui={tab:'overview',q:'',halaqa:'-1',status:'نشط',tdate:'',sh:'-1',sq:'',hi:0,hst:'نشط',hsel:new Set(),cur:'',tc:'',th:'-1',ts:'',pc:'',hcur:'',fh:'-1',fc:'',fq:'',hcomp:'',srem:'',rh:'-1',rc:'',rq:'',rf:'',rg:'h',xh:'-1',xc:'',xq:'',xt:'',xg:'h'};
 let modal=null,dirty=false,queued=false;
 window.__setRole=function(w){canWrite=w;render()};
 
@@ -571,11 +571,12 @@ function render(){
  const v=$('view');
  if(!dbOk&&(st.sLoaded||st.cLoaded===false&&db===null&&window.__tried)){v.innerHTML='<div class="warnbox">تعذّر الاتصال بقاعدة البيانات. افتح الصفحة من حسابك في Claude بعد تسجيل الدخول.</div>';return}
  if(!st.sLoaded){v.innerHTML='<p class="empty">جارٍ تحميل البيانات…</p>';return}
- const f={overview:vOverview,halaqat:vHalaqat,halaqa:c=>vHalaqa(c,ui.hi),finishers:vFinishers,remaining:vRemaining,students:vStudents,tests:vTests,targets:vTargets,settings:vSettings}[ui.tab]||vOverview;
+ const f={overview:vOverview,halaqat:vHalaqat,halaqa:c=>vHalaqa(c,ui.hi),finishers:vFinishers,remaining:vRemaining,failed:vFailed,students:vStudents,tests:vTests,targets:vTargets,settings:vSettings}[ui.tab]||vOverview;
  v.innerHTML=f(C);
  if(ui.tab==='students')fillStudentsTable(C);
  if(ui.tab==='finishers')fillFinishers(C);
  if(ui.tab==='remaining')fillRemaining(C);
+ if(ui.tab==='failed')fillFailed(C);
 }
 function emptyState(){return `<div class="panel empty" style="padding:40px">لا توجد بيانات طلاب بعد.${canWrite?'<br><br><button class="btn" data-act="addStudent">إضافة أول طالب</button>':''}</div>`}
 
@@ -615,7 +616,7 @@ function vOverview(C){
  </div>
  <div class="mstats">
   <button type="button" class="ms" data-act="openLevels" data-k="pass"><b>${m.passed}</b><span>مستوى مجتاز</span></button>
-  <button type="button" class="ms ${m.fail?'bad':''}" data-act="openLevels" data-k="fail"><b>${m.fail}</b><span>غير مجتاز</span></button>
+  <a class="ms ${m.fail?'bad':''}" href="#failed"><b>${m.fail}</b><span>غير مجتاز</span></a>
   <a class="ms" href="#remaining"><b>${m.left}</b><span>مستوى متبقٍّ</span></a>
   <a class="ms ok" href="#finishers"><b>${fin}</b><span>أتموا جميع المستويات</span></a>
   <button type="button" class="ms" data-act="goStu" data-f="none"><b>${unt}</b><span>لم يُختبروا بعد</span></button>
@@ -1593,6 +1594,47 @@ function setTheme(t){const r=document.documentElement;if(t==='auto')r.removeAttr
 acts.toggleTheme=function(){const t=curTheme();setTheme(t==='auto'?'light':t==='light'?'dark':'auto');toast('المظهر: '+{auto:'تلقائي حسب الجهاز',light:'نهاري',dark:'داكن'}[curTheme()])};
 paintThemeBtn();
 
+
+/* ---------- الطلاب غير المجتازين ---------- */
+const FACES={1:60,2:30,3:20,4:10};
+function failList(C){const h=+ui.xh>=0?C.halaqat[+ui.xh]:null,q=ui.xq.trim();
+ return active().filter(s=>(!h||s.halaqa===h.name)&&(!ui.xc||s.curriculum===+ui.xc)&&s.name.includes(q)).map(s=>{
+  const D=s.tests.filter(t=>t.c),F=D.filter(t=>(t.g||0)<.7&&(!ui.xt||t.t===ui.xt)).sort((a,b)=>a.l-b.l||(a.t==='n')-(b.t==='n'));
+  const av=D.length?D.reduce((a,t)=>a+(t.g||0),0)/D.length:null;return {s,D,F,av,min:F.length?Math.min(...F.map(t=>t.g||0)):null,faces:F.length*(FACES[s.curriculum]||0)}}).filter(o=>o.F.length)
+  .sort((a,b)=>{const ia=C.halaqat.findIndex(h=>h.name===a.s.halaqa),ib=C.halaqat.findIndex(h=>h.name===b.s.halaqa);return ia-ib||b.F.length-a.F.length||a.min-b.min||a.s.name.localeCompare(b.s.name,'ar')})}
+function vFailed(C){
+ if(!allStudents().length)return emptyState();
+ return `<section class="sec"><h2>الطلاب غير المجتازين</h2><p class="lead">كل طالب نشط رسب في مستوى واحد على الأقل (درجة أقل من 70%)، مع المستويات ودرجاتها ونطاقاتها، لإعادة اختبارها</p>
+ <div class="mstats" id="xstats" style="margin-top:16px"></div>
+ <div class="tools"><input id="xq" type="search" placeholder="ابحث باسم الطالب" aria-label="ابحث باسم الطالب" value="${esc(ui.xq)}">
+  <select id="xh" aria-label="تصفية حسب الحلقة"><option value="-1">كل الحلقات</option>${C.halaqat.map((h,i)=>`<option value="${i}" ${ui.xh==i?'selected':''}>${esc(h.name)}</option>`).join('')}</select>
+  <select id="xc" aria-label="تصفية حسب المنهج">${curOpts(ui.xc)}</select>
+  <select id="xt" aria-label="نوع المستوى"><option value="" ${!ui.xt?'selected':''}>الجديد والمراجعة</option><option value="n" ${ui.xt==='n'?'selected':''}>الحفظ الجديد فقط</option><option value="r" ${ui.xt==='r'?'selected':''}>المراجعة فقط</option></select>
+  <select id="xg" aria-label="طريقة العرض"><option value="h" ${ui.xg==='h'?'selected':''}>مجمّعة حسب الحلقة</option><option value="l" ${ui.xg==='l'?'selected':''}>قائمة واحدة</option></select>
+  <button class="btn ghost sm" data-act="exportFailed">تصدير (CSV)</button><button class="btn sm" data-act="reportFailed">تقرير PDF</button></div>
+ <div id="xbody"></div><p class="cnt" id="xcnt" aria-live="polite"></p></section>`}
+const failHead=(showH,rep)=>`${rep?'<colgroup><col style="width:5%"><col style="width:22%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:27%"><col style="width:8%"><col style="width:8%"></colgroup>':`<colgroup><col style="width:44px"><col style="width:24%">${showH?'<col style="width:13%">':''}<col style="width:74px"><col style="width:110px"><col style="width:70px"><col style="width:64px"><col><col style="width:84px"><col style="width:96px"></colgroup>`}<thead><tr><th>#</th><th>الطالب</th>${showH?'<th>الحلقة</th>':''}<th>المنهج</th><th>المستوى الحالي</th><th>المنجز</th><th>الراسب</th><th>المستويات غير المجتازة</th><th>أقل درجة</th><th>متوسطه العام</th></tr></thead>`;
+function failRows(r,showH,rep){return r.map((o,k)=>{const s=o.s;
+ return `<tr><td>${k+1}</td><td class="l">${rep?esc(s.name):`<button class="lnk" data-act="openStudent" data-id="${esc(s.id)}">${esc(s.name)}</button>`}</td>${showH?`<td>${esc(s.halaqa)}</td>`:''}<td>${ORD[s.curriculum-1]||s.curriculum}</td><td>${s.level}</td><td>${o.D.length}/${s.tests.length}</td><td><b>${o.F.length}</b></td>
+ <td class="lvc"><span class="lvw">${o.F.map(t=>`<span class="${rep?'tag':'pill'} bad" title="${esc(rangeTxt(s.curriculum,t.l))}">${t.l} ${t.t==='n'?'جديد':'مراجعة'} · <bdi dir="ltr">${pc(t.g||0)}</bdi>${t.d?' · '+dl(t.d):''}</span>`).join('')}</span></td>
+ <td><span class="${rep?'tag':'pill'} bad"><bdi dir="ltr">${pc(o.min)}</bdi></span></td><td><bdi dir="ltr">${o.av==null?'—':pc(o.av)}</bdi></td></tr>`}).join('')}
+function fillFailed(C){const r=failList(C),sum=(a,f)=>a.reduce((x,o)=>x+f(o),0);
+ const nN=sum(r,o=>o.F.filter(t=>t.t==='n').length),nR=sum(r,o=>o.F.filter(t=>t.t==='r').length);
+ $('xstats').innerHTML=`<div class="ms bad"><b>${r.length}</b><span>طالبًا غير مجتاز</span></div><div class="ms bad"><b>${nN+nR}</b><span>مستوى غير مجتاز</span></div><div class="ms"><b>${nN}</b><span>حفظ جديد</span></div><div class="ms"><b>${nR}</b><span>مراجعة</span></div><div class="ms"><b>${sum(r,o=>o.faces)}</b><span>وجهًا تحتاج إعادة</span></div><div class="ms"><b>${new Set(r.map(o=>o.s.halaqa)).size}</b><span>حلقات</span></div>`;
+ const tb=(rows,showH)=>`<div class="tscroll"><table class="remt">${failHead(showH)}<tbody>${rows.length?failRows(rows,showH):'<tr><td colspan="10" class="empty">لا يوجد طلاب غير مجتازين بهذه التصفية. ما شاء الله.</td></tr>'}</tbody></table></div>`;
+ if(ui.xg==='l'||!r.length)$('xbody').innerHTML=tb(r,true);
+ else $('xbody').innerHTML=C.halaqat.map(h=>{const g=r.filter(o=>o.s.halaqa===h.name);if(!g.length)return '';return `<div class="panel" style="margin-bottom:14px;padding:16px"><div class="ph" style="margin-bottom:10px"><h3>${esc(h.name)} <small>المعلم: ${esc(h.teacher||'—')} · ${g.length} طالب · ${sum(g,o=>o.F.length)} مستوى غير مجتاز</small></h3><a href="#halaqa-${C.halaqat.indexOf(h)}">الحلقة ←</a></div>${tb(g,false)}</div>`}).join('');
+ $('xcnt').textContent=`${r.length} طالبًا · ${nN+nR} مستوى غير مجتاز · ${sum(r,o=>o.faces)} وجهًا`}
+acts.exportFailed=function(){const C=cfg(),rows=[['الطالب','الحلقة','المعلم','المنهج','المستوى الحالي','المستوى غير المجتاز','النوع','النطاق','الدرجة','تاريخ الاختبار','الأوجه']];
+ failList(C).forEach(o=>o.F.forEach(t=>rows.push([o.s.name,o.s.halaqa,teacherOf(C,o.s.halaqa),o.s.curriculum,o.s.level,t.l,t.t==='n'?'جديد':'مراجعة',rangeTxt(o.s.curriculum,t.l),Math.round((t.g||0)*10000)/100,t.d||'',FACES[o.s.curriculum]||''])));saveCsv('failed-levels.csv',rows)};
+acts.reportFailed=function(){const C=cfg(),r=failList(C),yr=iso=>dl(iso)+' '+iso.slice(0,4),h=+ui.xh>=0?C.halaqat[+ui.xh]:null,nF=r.reduce((a,o)=>a+o.F.length,0),fc=r.reduce((a,o)=>a+o.faces,0);
+ const body=repHead('تقرير الطلاب غير المجتازين',[esc(C.term),h?'الحلقة: '+esc(h.name):'كل الحلقات',ui.xt?(ui.xt==='n'?'الحفظ الجديد':'المراجعة'):'الجديد والمراجعة',`تاريخ التقرير: ${yr(todayISO())}`])+`
+ <div class="kpis"><div><b>${r.length}</b><span>طالبًا</span></div><div><b>${nF}</b><span>مستوى غير مجتاز</span></div><div><b>${fc}</b><span>وجهًا تحتاج إعادة</span></div><div><b>${new Set(r.map(o=>o.s.halaqa)).size}</b><span>حلقات</span></div></div>
+ ${C.halaqat.map(hh=>{const g=r.filter(o=>o.s.halaqa===hh.name);if(!g.length)return '';return `<div class="hq3"><h3>${esc(hh.name)} <small>المعلم: ${esc(hh.teacher||'—')} · ${g.length} طالب · ${g.reduce((a,o)=>a+o.F.length,0)} مستوى</small></h3><table style="table-layout:fixed">${failHead(false,true)}<tbody>${failRows(g,false,true)}</tbody></table></div>`}).join('')||'<p class="n">لا يوجد طلاب غير مجتازين.</p>'}
+ <div class="sig"><div>معلم الحلقة</div><div>المشرف</div><div>مدير المجمع</div></div>
+ <div class="ft">أُعدّ هذا التقرير من نظام متابعة الحلقات بتاريخ ${yr(todayISO())}</div>`;
+ showReport('تقرير الطلاب غير المجتازين','failed-report.html',body);if(repState)repState.to={}};
+
 /* ---------- الأحداث ---------- */
 acts.goStu=function(b){ui.srem=b.dataset.f||'';ui.status='نشط';ui.halaqa='-1';ui.cur='';ui.q='';if(location.hash==='#students')render();else location.hash='#students'};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&acts[b.dataset.act]){e.preventDefault();acts[b.dataset.act](b)}});
@@ -1600,6 +1642,7 @@ document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='q'){ui.q=t.value;fillStudentsTable(cfg())}
  else if(t.id==='fq'){ui.fq=t.value;fillFinishers(cfg())}
  else if(t.id==='rq'){ui.rq=t.value;fillRemaining(cfg())}
+ else if(t.id==='xq'){ui.xq=t.value;fillFailed(cfg())}
  else if(t.id==='lq'){lv.q=t.value;fillLevels()}
  else if(t.id==='sq'){ui.sq=t.value;clearTimeout(input.h);input.h=setTimeout(()=>{dirty=false;const p=t.selectionStart;render();const n=$('sq');if(n){n.focus();n.setSelectionRange(p,p)}},250)}});
 function input(){}
@@ -1608,6 +1651,7 @@ document.addEventListener('change',e=>{const t=e.target;
  else if(t.id==='lh'){lv.h=t.value;fillLevels()}
  else if(t.id==='fsel'){ui.fh=t.value;fillFinishers(cfg())}
  else if(t.id==='rh'||t.id==='rc'||t.id==='rf'||t.id==='rg'){ui[t.id]=t.value;fillRemaining(cfg())}
+ else if(t.id==='xh'||t.id==='xc'||t.id==='xt'||t.id==='xg'){ui[t.id]=t.value;fillFailed(cfg())}
  else if(t.id==='fcur'){ui.fc=t.value;fillFinishers(cfg())}
  else if(t.id==='sst'){ui.status=t.value;fillStudentsTable(cfg())}
  else if(t.id==='srem'){ui.srem=t.value;fillStudentsTable(cfg())}
