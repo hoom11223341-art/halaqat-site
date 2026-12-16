@@ -311,7 +311,7 @@ button.ms,a.ms{cursor:pointer}button.ms:hover,a.ms:hover{border-color:var(--acce
 .donut circle{fill:none;stroke-width:22}
 .donut .dc{font:700 26px var(--font);fill:var(--accent-text);text-anchor:middle}
 .donut .dl{font:500 12px var(--font);fill:var(--muted);text-anchor:middle}
-.dleg{display:flex;flex-direction:column;gap:6px;min-width:170px;flex:1}
+.dleg{display:flex;flex-direction:column;gap:6px;min-width:170px;flex:1;max-width:400px}.donut{gap:18px 40px}
 .dleg button{display:grid;grid-template-columns:12px 1fr auto auto;gap:8px;align-items:center;background:none;border:1px solid transparent;border-radius:8px;padding:6px 8px;cursor:pointer;text-align:right;font:inherit;color:inherit}
 .dleg button:hover{background:var(--soft);border-color:var(--track)}
 .dleg i{width:12px;height:12px;border-radius:4px}
@@ -583,10 +583,10 @@ function emptyState(){return `<div class="panel empty" style="padding:40px">لا
 
 const ring=(p,cls,txt)=>{const r=27,c=2*Math.PI*r,v=Math.max(0,Math.min(1,p||0));return `<svg class="ring ${cls||''}" viewBox="0 0 66 66" aria-hidden="true"><circle class="tr" cx="33" cy="33" r="${r}"/><circle class="pg" cx="33" cy="33" r="${r}" stroke-dasharray="${(v*c).toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 33 33)"/><text x="33" y="33">${txt==null?Math.round(v*100)+'%':txt}</text></svg>`};
 const rcls=p=>p>=.8?'ok':p>=.6?'warn':'bad';
-function donut(seg,total,cap){const r=62,c=2*Math.PI*r;let off=0;
+function donut(seg,total,cap,hi){const hh=hi==null?'':` data-h="${hi}"`;const r=62,c=2*Math.PI*r;let off=0;
  const arcs=total?seg.filter(x=>x.v).map(x=>{const len=x.v/total*c,gap=seg.filter(y=>y.v).length>1?2:0,a=`<circle cx="85" cy="85" r="${r}" stroke="${x.col}" stroke-dasharray="${Math.max(0,len-gap).toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 85 85)"/>`;off+=len;return a}).join(''):'';
  return `<div class="donut"><svg viewBox="0 0 170 170" role="img" aria-label="${esc(cap)}"><circle cx="85" cy="85" r="${r}" stroke="var(--track)"/>${arcs}<text class="dc" x="85" y="82">${total}</text><text class="dl" x="85" y="104">${esc(cap)}</text></svg>
- <div class="dleg">${seg.map(x=>`<button type="button" ${x.k==='left'?'data-act="goRem"':`data-act="openLevels" data-k="${x.k}"`}><i style="background:${x.col}"></i><span>${x.n}</span><b>${x.v}</b><small>${total?pc(x.v/total):'—'}</small></button>`).join('')}<div class="dtot"><i></i><span>المجموع</span><b>${total}</b><small>${total?'100%':'—'}</small></div></div></div>`}
+ <div class="dleg">${seg.map(x=>`<button type="button" ${x.k==='left'?'data-act="goRem"':`data-act="openLevels" data-k="${x.k}"`}${hh}><i style="background:${x.col}"></i><span>${x.n}</span><b>${x.v}</b><small>${total?pc(x.v/total):'—'}</small></button>`).join('')}<div class="dtot"><i></i><span>المجموع</span><b>${total}</b><small>${total?'100%':'—'}</small></div></div></div>`}
 function vOverview(C){
  const L=active();if(!allStudents().length)return emptyState();
  const m=metrics(L,C.W),today=todayISO();
@@ -874,7 +874,9 @@ function vHalaqa(C,i){
    <div class="legend"><span><i style="background:var(--accent)"></i>نتيجة مسجّلة</span><span><i style="background:var(--wait)"></i>بانتظار تسجيل النتيجة</span></div>
    <p class="note">${nodate?`يضاف إليها ${nodate} اختبارات منجزة دون تاريخ مسجّل.`:''}</p></div>
   <div class="panel"><h3>الطلاب حسب المنهج</h3>${cr.length?cr.map(c=>{const t=c.done+c.left,p=t?c.done/t:0;return `<div class="crow"><div class="chd"><b>المنهج ${ORD[c.c-1]}</b><small>${c.n} طالب</small></div><div class="bar" role="img" aria-label="${pc(p)} منجز"><i style="width:${(p*100).toFixed(1)}%"></i></div><p class="cnums"><b>${c.done}</b> منجز \u00b7 <b>${c.left}</b> متبقٍّ (${pc(p)})</p></div>`}).join(''):'<p class="empty">لا طلاب.</p>'}
-   <h3 style="margin-top:22px">توزيع التقديرات <small>${m.done} اختبارًا</small></h3>${gd.map(g=>{const p=m.done?g[1]/m.done:0;return `<div class="crow"><div class="chd"><b>${g[0]}</b><small>${g[1]} \u00b7 ${pc(p)}</small></div><div class="bar ${g[0]==='لم يجتز'?'':'ok'}" role="img" aria-label="${pc(p)}"><i style="width:${(p*100).toFixed(1)}%"></i></div></div>`}).join('')}</div>
+</div>
+ <div class="panel" style="grid-column:1/-1"><div class="ph"><h3>توزيع التقديرات</h3><span class="hint" style="margin:0">اضغط لعرض الطلاب</span></div>
+   ${donut([{k:'ex',n:'ممتاز',v:m.exc,col:'var(--c-ex)'},{k:'vg',n:'جيد جدًا',v:m.vg,col:'var(--c-vg)'},{k:'good',n:'جيد',v:m.passed-m.exc-m.vg,col:'var(--c-gd)'},{k:'fail',n:'لم يجتز',v:m.fail,col:'var(--c-fl)'},{k:'left',n:'لم يُختبر',v:m.left,col:'var(--c-nt)'}],m.tot,'إجمالي المستويات',i)}</div>
  </div></section>
  <section class="sec"><h2 class="sub2" style="margin-top:0">طلاب الحلقة</h2>
  <div class="tools"><select id="hcur" aria-label="تصفية حسب المنهج">${curOpts(ui.hcur)}</select><select id="hcomp" aria-label="تصفية حسب اكتمال الاختبارات"><option value="">كل الطلاب</option><option value="done" ${ui.hcomp==='done'?'selected':''}>استكملوا جميع الاختبارات</option><option value="left" ${ui.hcomp==='left'?'selected':''}>بقي لهم اختبارات</option></select><select id="hst" aria-label="تصفية حسب الحالة"><option value="">كل الحالات</option>${STATUS.map(x=>`<option ${ui.hst===x?'selected':''}>${x}</option>`).join('')}</select>${canWrite?`<button class="btn" data-act="addStudent" data-h="${esc(h.name)}">+ إضافة طالب لهذه الحلقة</button>`:''}</div>
@@ -921,10 +923,10 @@ function fillLevels(){const C=cfg(),all=lvData(),f=LV.find(x=>x[0]===lv.k)||LV[0
  $('lvtbl').innerHTML=`<thead><tr><th>#</th><th>الطالب</th><th>الحلقة</th><th>المعلم</th><th>المستوى</th><th>النطاق</th><th>التاريخ</th><th>الدرجة</th><th>التقدير</th></tr></thead><tbody>${R.length?R.map((x,i)=>{const g=x.t.g,ok=g>=.7;
   return `<tr><td>${i+1}</td><td class="l"><button class="lnk" data-act="openStudent" data-id="${esc(x.s.id)}">${esc(x.s.name)}</button></td><td>${esc(x.s.halaqa)}</td><td>${esc(teacherOf(C,x.s.halaqa))}</td><td>${x.t.l} \u00b7 ${x.t.t==='n'?'جديد':'مراجعة'}</td><td class="wrapc">${esc(rangeTxt(x.s.curriculum,x.t.l))}</td><td>${x.t.d?dl(x.t.d):'—'}</td><td>${pc(g)}</td><td><span class="pill ${ok?'ok':'bad'}">${esc(label(g))}</span></td></tr>`}).join(''):'<tr><td colspan="9" class="empty">لا توجد نتائج.</td></tr>'}</tbody>`;
  $('lvcnt').textContent=`${R.length} مستوى \u00b7 ${new Set(R.map(x=>x.s.id)).size} طالبًا`}
-acts.openLevels=function(b){const C=cfg();lv.k=(b&&b.dataset&&b.dataset.k)||'pass';lv.q='';lv.h='-1';modal={t:'levels'};
+acts.openLevels=function(b){const C=cfg();lv.k=(b&&b.dataset&&b.dataset.k)||'pass';lv.q='';lv.h=(b&&b.dataset&&b.dataset.h!=null)?String(b.dataset.h):'-1';modal={t:'levels'};
  showModal(`<div class="mhead"><div><h3>تفاصيل المستويات المنجزة</h3><p>اضغط على التقدير لعرض الطلاب، واضغط اسم الطالب لعرض مستوياته</p></div><button class="x" data-act="closeModal" aria-label="إغلاق">×</button></div>
  <div class="ltabs" id="lvtabs"></div>
- <div class="tools"><input id="lq" type="search" placeholder="ابحث باسم الطالب" aria-label="ابحث باسم الطالب"><select id="lh" aria-label="تصفية حسب الحلقة"><option value="-1">كل الحلقات</option>${C.halaqat.map((h,i)=>`<option value="${i}">${esc(h.name)}</option>`).join('')}</select><button class="btn ghost sm" data-act="exportLevels">تصدير (CSV)</button></div>
+ <div class="tools"><input id="lq" type="search" placeholder="ابحث باسم الطالب" aria-label="ابحث باسم الطالب"><select id="lh" aria-label="تصفية حسب الحلقة"><option value="-1">كل الحلقات</option>${C.halaqat.map((h,i)=>`<option value="${i}" ${lv.h==String(i)?'selected':''}>${esc(h.name)}</option>`).join('')}</select><button class="btn ghost sm" data-act="exportLevels">تصدير (CSV)</button></div>
  <div class="tscroll tall"><table id="lvtbl"></table></div><p class="cnt" id="lvcnt" aria-live="polite"></p>`);
  const mb=$('modal').firstChild;if(mb)mb.style.maxWidth='1000px';fillLevels()};
 acts.lvTab=function(b){lv.k=b.dataset.k;fillLevels()};
@@ -1653,7 +1655,7 @@ acts.reportFailed=function(){const C=cfg(),r=failList(C),yr=iso=>dl(iso)+' '+iso
  showReport('تقرير الطلاب غير المجتازين','failed-report.html',body);if(repState)repState.to={}};
 
 /* ---------- الأحداث ---------- */
-acts.goRem=function(){ui.rf='';location.hash='#remaining'};
+acts.goRem=function(b){ui.rf='';ui.rq='';ui.rc='';ui.rh=(b&&b.dataset&&b.dataset.h!=null)?String(b.dataset.h):'-1';if(location.hash==='#remaining')render();else location.hash='#remaining'};
 acts.goStu=function(b){ui.srem=b.dataset.f||'';ui.status='نشط';ui.halaqa='-1';ui.cur='';ui.q='';if(location.hash==='#students')render();else location.hash='#students'};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&acts[b.dataset.act]){e.preventDefault();acts[b.dataset.act](b)}});
 document.addEventListener('input',e=>{const t=e.target;
