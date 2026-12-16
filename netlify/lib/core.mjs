@@ -180,5 +180,6 @@ function cleanConfig(d) {
     halaqat, examDates,
     weights: numMap(d.weights, 0, 100), targets: numMap(d.targets, 0, 100000), prev: numMap(d.prev, 0, 100000),
     term: String(d.term || '').slice(0, 100),
+    termEnd: /^\d{4}-\d{2}-\d{2}$/.test(String(d.termEnd || '')) ? String(d.termEnd) : '',
   };
 }

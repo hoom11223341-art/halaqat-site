@@ -506,22 +506,25 @@ window.__setRole=function(w){canWrite=w;render()};
 function cfg(){
  const c=st.cfg||{};
  const W={...DEF_W};Object.keys(c.weights||{}).forEach(k=>W[+k]=c.weights[k]);
- return {halaqat:c.halaqat||[],examDates:c.examDates||[],W,T:{...DEF_T,...(c.targets||{})},P:{...DEF_P,...(c.prev||{})},term:c.term||'الفصل الأول 1448 هـ'};
+ return {halaqat:c.halaqat||[],examDates:c.examDates||[],W,T:{...DEF_T,...(c.targets||{})},P:{...DEF_P,...(c.prev||{})},term:c.term||'الفصل الأول 1448 هـ',termEnd:c.termEnd||''};
 }
+/* انتهت المدة: مستوى لم يُختبر بعد تاريخ نهاية الفصل يُحسب راسبًا */
+const TE=()=>(st.cfg&&st.cfg.termEnd)||'',isExp=t=>!t.c&&!!TE()&&todayISO()>TE();
 const allStudents=()=>Object.keys(st.students).map(id=>({id,...st.students[id]}));
 const active=()=>allStudents().filter(s=>s.status==='نشط');
 const teacherOf=(C,h)=>{const x=C.halaqat.find(a=>a.name===h);return x?x.teacher:''};
 
 function metrics(list,W){
- const m={n:list.length,tot:0,done:0,passed:0,exc:0,vg:0,fail:0,juzP:0,juzT:0,tested:0,fin:0,sum:0};
+ const m={n:list.length,tot:0,done:0,passed:0,exc:0,vg:0,fail:0,exp:0,juzP:0,juzT:0,tested:0,fin:0,sum:0};
  for(const s of list){const w=W[s.curriculum]||0;let any=false,all=s.tests.length>0;
   for(const t of s.tests){m.tot++;m.juzT+=w;
    if(t.c){m.done++;any=true;const g=t.g||0;m.sum+=g;
     if(g>=.7){m.passed++;m.juzP+=w;if(g>=.9)m.exc++;else if(g>=.8)m.vg++}else m.fail++}
-   else all=false}
+   else{all=false;if(isExp(t))m.exp++}}
   if(any){m.tested++;if(all)m.fin++}}
  m.left=m.tot-m.done;m.notFin=m.tested-m.fin;m.avg=m.done?m.sum/m.done:null;
  m.pctDone=m.tot?m.done/m.tot:0;m.passAll=m.tot?m.passed/m.tot:0;m.testedPct=m.n?m.tested/m.n:0;
+ m.failT=m.fail+m.exp;m.failRate=(m.done+m.exp)?m.failT/(m.done+m.exp):0;m.score=m.avg==null?m.pctDone/2:(m.pctDone+m.avg)/2;
  m.exShare=m.passed?m.exc/m.passed:0;m.vgShare=m.passed?m.vg/m.passed:0;m.juzPct=m.juzT?m.juzP/m.juzT:0;
  return m}
 
@@ -586,7 +589,7 @@ const rcls=p=>p>=.8?'ok':p>=.6?'warn':'bad';
 function donut(seg,total,cap,hi){const hh=hi==null?'':` data-h="${hi}"`;const r=62,c=2*Math.PI*r;let off=0;
  const arcs=total?seg.filter(x=>x.v).map(x=>{const len=x.v/total*c,gap=seg.filter(y=>y.v).length>1?2:0,a=`<circle cx="85" cy="85" r="${r}" stroke="${x.col}" stroke-dasharray="${Math.max(0,len-gap).toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 85 85)"/>`;off+=len;return a}).join(''):'';
  return `<div class="donut"><svg viewBox="0 0 170 170" role="img" aria-label="${esc(cap)}"><circle cx="85" cy="85" r="${r}" stroke="var(--track)"/>${arcs}<text class="dc" x="85" y="82">${total}</text><text class="dl" x="85" y="104">${esc(cap)}</text></svg>
- <div class="dleg">${seg.map(x=>`<button type="button" ${x.k==='left'?'data-act="goRem"':`data-act="openLevels" data-k="${x.k}"`}${hh}><i style="background:${x.col}"></i><span>${x.n}</span><b>${x.v}</b><small>${total?pc(x.v/total):'—'}</small></button>`).join('')}<div class="dtot"><i></i><span>المجموع</span><b>${total}</b><small>${total?'100%':'—'}</small></div></div></div>`}
+ <div class="dleg">${seg.map(x=>`<button type="button" ${x.k==='left'?'data-act="goRem"':x.k==='fail'?'data-act="goFail"':`data-act="openLevels" data-k="${x.k}"`}${hh}><i style="background:${x.col}"></i><span>${x.n}</span><b>${x.v}</b><small>${total?pc(x.v/total):'—'}</small></button>`).join('')}<div class="dtot"><i></i><span>المجموع</span><b>${total}</b><small>${total?'100%':'—'}</small></div></div></div>`}
 function vOverview(C){
  const L=active();if(!allStudents().length)return emptyState();
  const m=metrics(L,C.W),today=todayISO();
@@ -617,17 +620,17 @@ function vOverview(C){
  </div>
  <div class="mstats">
   <button type="button" class="ms" data-act="openLevels" data-k="pass"><b>${m.passed}</b><span>مستوى مجتاز</span></button>
-  <a class="ms ${m.fail?'bad':''}" href="#failed"><b>${m.fail}</b><span>غير مجتاز</span></a>
+  <a class="ms ${m.failT?'bad':''}" href="#failed"><b>${m.failT}</b><span>غير مجتاز${m.exp?` (${m.exp} انتهت المدة)`:''}</span></a>
   <a class="ms" href="#remaining"><b>${m.left}</b><span>مستوى متبقٍّ</span></a>
   <a class="ms ok" href="#finishers"><b>${fin}</b><span>أتموا جميع المستويات</span></a>
   <button type="button" class="ms" data-act="goStu" data-f="none"><b>${unt}</b><span>لم يُختبروا بعد</span></button>
   <a class="ms" href="#targets"><b>${ok}/${items.length}</b><span>مستهدفات محققة</span></a>
  </div>
  <div class="dgrid">
-  <div class="panel"><div class="ph"><h3>ترتيب الحلقات <small>نسبة الإنجاز</small></h3><a href="#halaqat">كل الحلقات ←</a></div>
-   ${hq.map(h=>`<a class="rk" href="#halaqa-${h.i}"><span class="rb">${h.rank}</span><span class="rn">${esc(h.name)}<small>${esc(h.teacher||'—')} · ${h.n} طالب${h.avg==null?'':' · متوسط '+pc(h.avg)}</small></span><span class="bar ${h.pct>=.8?'ok':''}" role="img" aria-label="${pc(h.pct)}"><i style="width:${(h.pct*100).toFixed(1)}%"></i></span><span class="rv">${pc(h.pct)}</span></a>`).join('')}</div>
+  <div class="panel"><div class="ph"><h3>ترتيب الحلقات <small>الإنجاز + الدرجات</small></h3><a href="#halaqat">كل الحلقات ←</a></div>
+   ${hq.map(h=>`<a class="rk" href="#halaqa-${h.i}"><span class="rb">${h.rank}</span><span class="rn">${esc(h.name)}<small>إنجاز ${pc(h.pct)}${h.avg==null?'':' · درجات '+pc(h.avg)}${h.failT?' · رسوب '+pc(h.failRate):''}</small></span><span class="bar ${h.score>=.8?'ok':''}" role="img" aria-label="${pc(h.score)}"><i style="width:${(h.score*100).toFixed(1)}%"></i></span><span class="rv">${pc(h.score)}</span></a>`).join('')}</div>
   <div class="panel"><div class="ph"><h3>توزيع التقديرات</h3><span class="hint" style="margin:0">اضغط لعرض الطلاب</span></div>
-   ${donut([{k:'ex',n:'ممتاز',v:m.exc,col:'var(--c-ex)'},{k:'vg',n:'جيد جدًا',v:m.vg,col:'var(--c-vg)'},{k:'good',n:'جيد',v:good,col:'var(--c-gd)'},{k:'fail',n:'لم يجتز',v:m.fail,col:'var(--c-fl)'},{k:'left',n:'لم يُختبر',v:m.left,col:'var(--c-nt)'}],m.tot,'إجمالي المستويات')}</div>
+   ${donut([{k:'ex',n:'ممتاز',v:m.exc,col:'var(--c-ex)'},{k:'vg',n:'جيد جدًا',v:m.vg,col:'var(--c-vg)'},{k:'good',n:'جيد',v:good,col:'var(--c-gd)'},{k:'fail',n:m.exp?'لم يجتز (منها '+m.exp+' انتهت المدة)':'لم يجتز',v:m.failT,col:'var(--c-fl)'},{k:'left',n:'لم يُختبر',v:m.left-m.exp,col:'var(--c-nt)'}],m.tot,'إجمالي المستويات')}</div>
  </div>
  <div class="dgrid eq">
   <div class="panel"><div class="ph"><h3>تحتاج متابعة</h3></div><div class="alerts">
@@ -802,6 +805,8 @@ const acts={
   if(!n){toast('أدخل اسم الحلقة',true);return}
   if(C.halaqat.some(h=>h.name===n)){toast('الحلقة موجودة',true);return}
   if(await saveCfg({halaqat:[...clone(C.halaqat),{name:n,teacher:t}]}))toast('تمت إضافة الحلقة')},
+ async saveTermEnd(){const d=toISO($('te').value);if(!d){toast('اكتب التاريخ بصيغة 2026-12-31',true);return}if(await saveCfg({termEnd:d}))toast('تم حفظ تاريخ نهاية الفصل')},
+ async clearTermEnd(){if(await saveCfg({termEnd:''}))toast('أُلغي تاريخ نهاية الفصل')},
  async addDate(){const C=cfg(),d=toISO($('nd').value);if(!d){toast('اكتب التاريخ بصيغة 2026-10-27',true);return}
   if(C.examDates.includes(d)){toast('التاريخ موجود',true);return}
   if(await saveCfg({examDates:[...C.examDates,d].sort()}))toast('تمت إضافة التاريخ')},
@@ -822,7 +827,7 @@ async function saveCsv(name,rows){
 /* ---------- صفحات الحلقات ---------- */
 function hqRank(C,L){
  return C.halaqat.map((h,i)=>{const r=metrics(L.filter(s=>s.halaqa===h.name),C.W);return {...h,...r,i,pct:r.pctDone}})
-  .sort((a,b)=>b.pct-a.pct||a.name.localeCompare(b.name,'ar')).map((h,k)=>({...h,rank:k+1}))}
+  .sort((a,b)=>(b.n>0)-(a.n>0)||b.score-a.score||b.pct-a.pct||a.name.localeCompare(b.name,'ar')).map((h,k)=>({...h,rank:k+1}))}
 function hqCards(hq){return `<div class="grid g4 hq">${hq.map(h=>`<article class="card"><div class="ico rank" role="img" aria-label="المركز ${h.rank}">${h.rank}</div>
  <h3><a href="#halaqa-${h.i}">${esc(h.name)}</a></h3><p class="teacher">المعلم: ${esc(h.teacher||'غير محدد')}</p>
  <div class="pctrow"><b class="pct">${pc(h.pct)}</b><span>نسبة الإنجاز</span></div>
@@ -876,7 +881,7 @@ function vHalaqa(C,i){
   <div class="panel"><h3>الطلاب حسب المنهج</h3>${cr.length?cr.map(c=>{const t=c.done+c.left,p=t?c.done/t:0;return `<div class="crow"><div class="chd"><b>المنهج ${ORD[c.c-1]}</b><small>${c.n} طالب</small></div><div class="bar" role="img" aria-label="${pc(p)} منجز"><i style="width:${(p*100).toFixed(1)}%"></i></div><p class="cnums"><b>${c.done}</b> منجز \u00b7 <b>${c.left}</b> متبقٍّ (${pc(p)})</p></div>`}).join(''):'<p class="empty">لا طلاب.</p>'}
 </div>
  <div class="panel" style="grid-column:1/-1"><div class="ph"><h3>توزيع التقديرات</h3><span class="hint" style="margin:0">اضغط لعرض الطلاب</span></div>
-   ${donut([{k:'ex',n:'ممتاز',v:m.exc,col:'var(--c-ex)'},{k:'vg',n:'جيد جدًا',v:m.vg,col:'var(--c-vg)'},{k:'good',n:'جيد',v:m.passed-m.exc-m.vg,col:'var(--c-gd)'},{k:'fail',n:'لم يجتز',v:m.fail,col:'var(--c-fl)'},{k:'left',n:'لم يُختبر',v:m.left,col:'var(--c-nt)'}],m.tot,'إجمالي المستويات',i)}</div>
+   ${donut([{k:'ex',n:'ممتاز',v:m.exc,col:'var(--c-ex)'},{k:'vg',n:'جيد جدًا',v:m.vg,col:'var(--c-vg)'},{k:'good',n:'جيد',v:m.passed-m.exc-m.vg,col:'var(--c-gd)'},{k:'fail',n:m.exp?'لم يجتز (منها '+m.exp+' انتهت المدة)':'لم يجتز',v:m.failT,col:'var(--c-fl)'},{k:'left',n:'لم يُختبر',v:m.left-m.exp,col:'var(--c-nt)'}],m.tot,'إجمالي المستويات',i)}</div>
  </div></section>
  <section class="sec"><h2 class="sub2" style="margin-top:0">طلاب الحلقة</h2>
  <div class="tools"><select id="hcur" aria-label="تصفية حسب المنهج">${curOpts(ui.hcur)}</select><select id="hcomp" aria-label="تصفية حسب اكتمال الاختبارات"><option value="">كل الطلاب</option><option value="done" ${ui.hcomp==='done'?'selected':''}>استكملوا جميع الاختبارات</option><option value="left" ${ui.hcomp==='left'?'selected':''}>بقي لهم اختبارات</option></select><select id="hst" aria-label="تصفية حسب الحالة"><option value="">كل الحالات</option>${STATUS.map(x=>`<option ${ui.hst===x?'selected':''}>${x}</option>`).join('')}</select>${canWrite?`<button class="btn" data-act="addStudent" data-h="${esc(h.name)}">+ إضافة طالب لهذه الحلقة</button>`:''}</div>
@@ -1000,7 +1005,7 @@ function lvGroups(x){const P=x.T.filter(t=>t.c&&(t.g||0)>=.7),F=x.T.filter(t=>t.
  return `<div class="gcols"><div class="gc ok2"><h4>المجتازة <b>${P.length}</b></h4>${row(P,t=>gk(t.g||0),'لا توجد.')}</div><div class="gc bad2"><h4>غير المجتازة <b>${F.length}</b></h4>${row(F,()=>'fl','لا توجد، لم يرسب في أي مستوى.')}</div><div class="gc wt2"><h4>لم تُختبر بعد <b>${W.length}</b></h4>${row(W,()=>'','لا يوجد.')}</div></div>`}
 const stTag=s=>isFin(s)?'<span class="tag ok">أتم جميع المستويات</span>':s.status!=='نشط'?`<span class="tag">${esc(s.status)}</span>`:'<span class="tag vg">جارٍ</span>';
 function lvTable(C,s,x){return `<table><thead><tr><th>المستوى</th><th>النوع</th><th>النطاق</th><th>التاريخ</th><th>الدرجة</th><th>التقدير</th><th>النتيجة</th></tr></thead><tbody>${x.T.map(t=>{const g=t.g||0;
-  return `<tr><td>${t.l}</td><td>${t.t==='n'?'حفظ جديد':'مراجعة'}</td><td>${esc(rangeTxt(s.curriculum,t.l))}</td><td>${t.d?yrD(t.d):'—'}</td>${t.c?`<td><div class="gcell"><div class="b3 ${gbar(g)}"><i style="width:${Math.min(100,g*100).toFixed(0)}%"></i></div><b>${pc(g)}</b></div></td><td><span class="tag ${gk(g)}">${label(g)}</span></td><td><span class="tag ${g>=.7?'ok':'bad'}">${g>=.7?'مجتاز':'غير مجتاز'}</span></td>`:`<td>—</td><td>—</td><td><span class="tag">غير مختبر</span></td>`}</tr>`}).join('')}</tbody></table>`}
+  return `<tr><td>${t.l}</td><td>${t.t==='n'?'حفظ جديد':'مراجعة'}</td><td>${esc(rangeTxt(s.curriculum,t.l))}</td><td>${t.d?yrD(t.d):'—'}</td>${t.c?`<td><div class="gcell"><div class="b3 ${gbar(g)}"><i style="width:${Math.min(100,g*100).toFixed(0)}%"></i></div><b>${pc(g)}</b></div></td><td><span class="tag ${gk(g)}">${label(g)}</span></td><td><span class="tag ${g>=.7?'ok':'bad'}">${g>=.7?'مجتاز':'غير مجتاز'}</span></td>`:isExp(t)?`<td>—</td><td><span class="tag fl">انتهت المدة</span></td><td><span class="tag bad">راسب، لم يختبر</span></td>`:`<td>—</td><td>—</td><td><span class="tag">غير مختبر</span></td>`}</tr>`}).join('')}</tbody></table>`}
 function studentBlock(C,s,k){const x=studStats(C,s);
  return `<div class="stu${x.n>12?' long':''}"><div class="sh"><div><h3>${k?k+'. ':''}${esc(s.name)}</h3><span class="sub">المنهج ${ORD[s.curriculum-1]||s.curriculum} \u00b7 المستوى الحالي ${s.level}${x.ld?' \u00b7 آخر اختبار '+yrD(x.ld):''}</span></div>${stTag(s)}</div>
  <div class="sm" style="grid-template-columns:repeat(3,1fr)"><div><b><bdi dir="ltr">${x.d.length}/${x.n}</bdi></b><span>مستوى منجز</span></div><div><b>${pc(x.pct)}</b><span>نسبة الإنجاز</span></div><div><b>${x.av==null?'—':pc(x.av)}</b><span>متوسط الدرجات</span></div></div>
@@ -1086,13 +1091,14 @@ function finReportBody(C){
 function hqReportBody(C,detail){
  const A=active(),all=metrics(A,C.W),T=C.T,rank=hqRank(C,A).filter(h=>h.n),F=finList();
  const cls=(v,t,cap)=>pillFor(v,t,cap);
- const kp=[[all.n,'طالب نشط'],[C.halaqat.length,'حلقة'],[all.done,'مستوى منجز'],[all.left,'مستوى متبقٍّ'],[pc(all.pctDone),'نسبة الإنجاز'],[all.avg==null?'—':pc(all.avg),'متوسط الدرجات'],[n1(all.juzP),`جزء مجتاز من ${n1(all.juzT)}`],[F.length,'أتموا جميع المستويات']];
+ const kp=[[all.n,'طالب نشط'],[C.halaqat.length,'حلقة'],[all.done,'مستوى منجز'],[all.left,'مستوى متبقٍّ'],[pc(all.pctDone),'نسبة الإنجاز'],[all.avg==null?'—':pc(all.avg),'متوسط الدرجات'],[pc(all.score),'المؤشر المركّب'],[pc(all.failRate),'نسبة الرسوب']];
  const best=rank[0],last=rank[rank.length-1];
  return repHead(detail?'التقرير التفصيلي للحلقات':'تقرير الحلقات',[esc(C.term),`${rank.length} حلقات`,`تاريخ التقرير: ${yrD(todayISO())}`])+`
  <div class="kpis">${kp.map(k=>`<div><b>${k[0]}</b><span>${k[1]}</span></div>`).join('')}</div>
- ${best?`<p class="n">أعلى الحلقات إنجازًا: <b>${esc(best.name)}</b> (${pc(best.pct)}) \u00b7 أقلها: <b>${esc(last.name)}</b> (${pc(last.pct)}).</p>`:''}
- <h2>ترتيب الحلقات بنسبة الإنجاز</h2><table><thead><tr><th>الترتيب</th><th>الحلقة</th><th>المعلم</th><th>الطلاب</th><th>المنجز</th><th>المتبقي</th><th>نسبة الإنجاز</th><th>متوسط الدرجات</th><th>أتموا جميع المستويات</th></tr></thead><tbody>
- ${rank.map(h=>`<tr><td>${h.rank}</td><td class="l">${esc(h.name)}</td><td>${esc(h.teacher)}</td><td>${h.n}</td><td>${h.done}</td><td>${h.left}</td><td><b>${pc(h.pct)}</b></td><td>${h.avg==null?'—':pc(h.avg)}</td><td>${F.filter(s=>s.halaqa===h.name).length}</td></tr>`).join('')}</tbody></table>
+ ${best?`<p class="n">الترتيب بالمؤشر المركّب = نصف نسبة الإنجاز + نصف متوسط الدرجات. الأولى: <b>${esc(best.name)}</b> (${pc(best.score)}) \u00b7 الأخيرة: <b>${esc(last.name)}</b> (${pc(last.score)}).${TE()?` نسبة الرسوب تشمل المستويات التي لم تُختبر حتى نهاية الفصل (${yrD(TE())}).`:''}</p>`:''}
+ <h2>ترتيب الحلقات <small>الإنجاز + الدرجات</small></h2><table><thead><tr><th>الترتيب</th><th>الحلقة</th><th>المعلم</th><th>الطلاب</th><th>المنجز</th><th>المتبقي</th><th>نسبة الإنجاز</th><th>متوسط الدرجات</th><th>المؤشر المركّب</th><th>الراسبون</th><th>نسبة الرسوب</th><th>أتموا الكل</th></tr></thead><tbody>
+ ${rank.map(h=>`<tr><td>${h.rank}</td><td class="l">${esc(h.name)}</td><td>${esc(h.teacher)}</td><td>${h.n}</td><td>${h.done}</td><td>${h.left}</td><td>${pc(h.pct)}</td><td>${h.avg==null?'—':pc(h.avg)}</td><td><b>${pc(h.score)}</b></td><td>${h.failT}${h.exp?` <small>(${h.exp} انتهت المدة)</small>`:''}</td><td><span class="tag ${h.failRate>.1?'bad':h.failRate>0?'warn':'ok'}">${pc(h.failRate)}</span></td><td>${F.filter(s=>s.halaqa===h.name).length}</td></tr>`).join('')}
+ <tr><td></td><td class="l"><b>المجمع</b></td><td></td><td>${all.n}</td><td>${all.done}</td><td>${all.left}</td><td>${pc(all.pctDone)}</td><td>${all.avg==null?'—':pc(all.avg)}</td><td><b>${pc(all.score)}</b></td><td>${all.failT}</td><td>${pc(all.failRate)}</td><td>${F.length}</td></tr></tbody></table>
  <h2>الحلقات مقابل المستهدفات</h2><table><thead><tr><th>الحلقة</th><th>المختبَرون (${pc(T.t2)})</th><th>المجتازة (${pc(T.t5)})</th><th>ممتاز (${pc(T.t6)})</th><th>جيد جدًا (\u2264 ${pc(T.t7)})</th><th>الأجزاء (${pc(T.t8)})</th></tr></thead><tbody>
  ${rank.map(h=>{const t=(v,tg,cap,ok)=>ok?`<td><span class="tag ${cls(v,tg,cap)}">${pc(v)}</span></td>`:'<td>—</td>';return `<tr><td class="l">${esc(h.name)}</td>${t(h.testedPct,T.t2,0,h.n>0)}${t(h.passAll,T.t5,0,h.tot>0)}${t(h.exShare,T.t6,0,h.passed>0)}${t(h.vgShare,T.t7,1,h.passed>0)}${t(h.juzPct,T.t8,0,h.juzT>0)}</tr>`}).join('')}
  <tr><td class="l"><b>المجمع</b></td><td>${pc(all.testedPct)}</td><td>${pc(all.passAll)}</td><td>${pc(all.exShare)}</td><td>${pc(all.vgShare)}</td><td>${pc(all.juzPct)}</td></tr></tbody></table>
@@ -1554,6 +1560,8 @@ function vSettings(C){
  ${canWrite?`<div class="fgrid" style="margin-top:14px"><div class="fld"><label for="nh-n">حلقة جديدة</label><input id="nh-n"></div><div class="fld"><label for="nh-t">المعلم</label><input id="nh-t"></div></div><div class="bar2"><button class="btn" data-act="addHalaqa">إضافة حلقة</button></div>`:''}</div>
  <div class="panel"><h3>تواريخ الاختبارات <small>${ds.length} تاريخًا</small></h3><div class="chips">${ds.map(d=>`<span>${dl(d)} ${d.slice(0,4)}</span>`).join('')||'<span>لا توجد تواريخ</span>'}</div>
  ${canWrite?`<div class="fld"><label for="nd">إضافة تاريخ</label><input id="nd" type="text" dir="ltr" inputmode="numeric" placeholder="YYYY-MM-DD"></div><div class="bar2"><button class="btn" data-act="addDate">إضافة التاريخ</button></div>`:''}
+ <h3 style="margin-top:26px">نهاية الفصل</h3><p class="hint" style="margin-top:0">بعد هذا التاريخ يُحسب كل مستوى لم يُختبر «راسبًا، لم يختبر» في نسبة الرسوب وصفحة غير المجتازين والتقارير، ولا يدخل في متوسط الدرجات. وإذا سُجّلت درجته بعد ذلك تُعتمد الدرجة.</p>
+ ${canWrite?`<div class="fld"><label for="te">تاريخ نهاية الفصل</label><input id="te" type="text" dir="ltr" inputmode="numeric" placeholder="YYYY-MM-DD" value="${esc(C.termEnd||'')}"></div><div class="bar2"><button class="btn" data-act="saveTermEnd">حفظ التاريخ</button>${C.termEnd?'<button class="btn ghost" data-act="clearTermEnd">إلغاء التاريخ</button>':''}</div>`:`<div class="chips"><span>${C.termEnd?dl(C.termEnd)+' '+C.termEnd.slice(0,4):'غير محدد'}</span></div>`}
  <h3 style="margin-top:26px">أوزان المناهج <small>الجزء لكل مستوى</small></h3><div class="chips">${[1,2,3,4].map(c=>`<span>المنهج ${ORD[c-1]}: ${WL[C.W[c]]||C.W[c]}</span>`).join('')}</div>
  <h3 style="margin-top:26px">استيراد من الإكسل</h3><div class="bar2" style="margin-top:0">${canWrite?'<button class="btn" data-act="openImport">رفع ملف الإكسل</button>':'<span class="hint">يتطلب صلاحية التعديل.</span>'}</div><p class="hint">يقرأ ملف المتابعة الأصلي أو قوالب الموقع، ويعرض ما سيتغير قبل التطبيق.</p>${tplPanel('tpl-hset',C)}
  <h3 style="margin-top:26px">تصدير البيانات</h3><div class="bar2" style="margin-top:0"><button class="btn ghost" data-act="exportStudents">الطلاب (CSV)</button><button class="btn ghost" data-act="exportTests">كل الاختبارات (CSV)</button></div>
@@ -1564,7 +1572,7 @@ function vSettings(C){
 function remInfo(s,today){const P=s.tests.filter(t=>!t.c).sort((a,b)=>a.l-b.l||(a.t==='n')-(b.t==='n')),D=s.tests.filter(t=>t.c);
  const nx=P.filter(t=>t.d&&t.d>=today).sort((a,b)=>a.d.localeCompare(b.d))[0],late=P.filter(t=>t.d&&t.d<today).length,nod=P.filter(t=>!t.d).length;
  const av=D.length?D.reduce((a,t)=>a+(t.g||0),0)/D.length:null;
- return {P,D,nx,late,nod,av,pct:s.tests.length?D.length/s.tests.length:0,st:late?['bad','فات موعده']:nx?['ok','مجدول']:nod?['warn','بلا موعد']:['','—']}}
+ return {P,D,nx,late,nod,av,pct:s.tests.length?D.length/s.tests.length:0,st:(P.some(isExp))?['bad','انتهت المدة']:late?['bad','فات موعده']:nx?['ok','مجدول']:nod?['warn','بلا موعد']:['','—']}}
 function remList(C){const today=todayISO(),h=+ui.rh>=0?C.halaqat[+ui.rh]:null,q=ui.rq.trim();
  return active().filter(s=>s.tests.some(t=>!t.c)&&(!h||s.halaqa===h.name)&&(!ui.rc||s.curriculum===+ui.rc)&&s.name.includes(q)).map(s=>({s,x:remInfo(s,today)}))
   .filter(o=>!ui.rf||(ui.rf==='late'?o.x.late:ui.rf==='nodate'?o.x.nod:ui.rf==='sched'?o.x.nx:ui.rf==='none'?!o.x.D.length:true))
@@ -1618,12 +1626,12 @@ paintThemeBtn();
 const FACES={1:60,2:30,3:20,4:10};
 function failList(C){const h=+ui.xh>=0?C.halaqat[+ui.xh]:null,q=ui.xq.trim();
  return active().filter(s=>(!h||s.halaqa===h.name)&&(!ui.xc||s.curriculum===+ui.xc)&&s.name.includes(q)).map(s=>{
-  const D=s.tests.filter(t=>t.c),F=D.filter(t=>(t.g||0)<.7&&(!ui.xt||t.t===ui.xt)).sort((a,b)=>a.l-b.l||(a.t==='n')-(b.t==='n'));
-  const av=D.length?D.reduce((a,t)=>a+(t.g||0),0)/D.length:null;return {s,D,F,av,min:F.length?Math.min(...F.map(t=>t.g||0)):null,faces:F.length*(FACES[s.curriculum]||0)}}).filter(o=>o.F.length)
+  const D=s.tests.filter(t=>t.c),F=s.tests.filter(t=>((t.c&&(t.g||0)<.7)||isExp(t))&&(!ui.xt||t.t===ui.xt)).sort((a,b)=>a.l-b.l||(a.t==='n')-(b.t==='n'));
+  const av=D.length?D.reduce((a,t)=>a+(t.g||0),0)/D.length:null;return {s,D,F,av,min:F.some(t=>t.c)?Math.min(...F.filter(t=>t.c).map(t=>t.g||0)):null,faces:F.length*(FACES[s.curriculum]||0)}}).filter(o=>o.F.length)
   .sort((a,b)=>{const ia=C.halaqat.findIndex(h=>h.name===a.s.halaqa),ib=C.halaqat.findIndex(h=>h.name===b.s.halaqa);return ia-ib||b.F.length-a.F.length||a.min-b.min||a.s.name.localeCompare(b.s.name,'ar')})}
 function vFailed(C){
  if(!allStudents().length)return emptyState();
- return `<section class="sec"><h2>الطلاب غير المجتازين</h2><p class="lead">كل طالب نشط رسب في مستوى واحد على الأقل (درجة أقل من 70%)، مع المستويات ودرجاتها ونطاقاتها، لإعادة اختبارها</p>
+ return `<section class="sec"><h2>الطلاب غير المجتازين</h2><p class="lead">كل طالب نشط رسب في مستوى واحد على الأقل (درجة أقل من 70%${TE()?`، أو لم يُختبر حتى نهاية الفصل ${dl(TE())}`:''})، مع المستويات ودرجاتها ونطاقاتها، لإعادة اختبارها</p>
  <div class="mstats" id="xstats" style="margin-top:16px"></div>
  <div class="tools"><input id="xq" type="search" placeholder="ابحث باسم الطالب" aria-label="ابحث باسم الطالب" value="${esc(ui.xq)}">
   <select id="xh" aria-label="تصفية حسب الحلقة"><option value="-1">كل الحلقات</option>${C.halaqat.map((h,i)=>`<option value="${i}" ${ui.xh==i?'selected':''}>${esc(h.name)}</option>`).join('')}</select>
@@ -1635,8 +1643,8 @@ function vFailed(C){
 const failHead=(showH,rep)=>`${rep?'<colgroup><col style="width:5%"><col style="width:22%"><col style="width:8%"><col style="width:8%"><col style="width:7%"><col style="width:7%"><col style="width:27%"><col style="width:8%"><col style="width:8%"></colgroup>':`<colgroup><col style="width:44px"><col style="width:24%">${showH?'<col style="width:13%">':''}<col style="width:74px"><col style="width:110px"><col style="width:70px"><col style="width:64px"><col><col style="width:84px"><col style="width:96px"></colgroup>`}<thead><tr><th>#</th><th>الطالب</th>${showH?'<th>الحلقة</th>':''}<th>المنهج</th><th>المستوى الحالي</th><th>المنجز</th><th>الراسب</th><th>المستويات غير المجتازة</th><th>أقل درجة</th><th>متوسطه العام</th></tr></thead>`;
 function failRows(r,showH,rep){return r.map((o,k)=>{const s=o.s;
  return `<tr><td>${k+1}</td><td class="l">${rep?esc(s.name):`<button class="lnk" data-act="openStudent" data-id="${esc(s.id)}">${esc(s.name)}</button>`}</td>${showH?`<td>${esc(s.halaqa)}</td>`:''}<td>${ORD[s.curriculum-1]||s.curriculum}</td><td>${s.level}</td><td>${o.D.length}/${s.tests.length}</td><td><b>${o.F.length}</b></td>
- <td class="lvc"><span class="lvw">${o.F.map(t=>`<span class="${rep?'tag':'pill'} bad" title="${esc(rangeTxt(s.curriculum,t.l))}">${t.l} ${t.t==='n'?'جديد':'مراجعة'} · <bdi dir="ltr">${pc(t.g||0)}</bdi>${t.d?' · '+dl(t.d):''}</span>`).join('')}</span></td>
- <td><span class="${rep?'tag':'pill'} bad"><bdi dir="ltr">${pc(o.min)}</bdi></span></td><td><bdi dir="ltr">${o.av==null?'—':pc(o.av)}</bdi></td></tr>`}).join('')}
+ <td class="lvc"><span class="lvw">${o.F.map(t=>`<span class="${rep?'tag':'pill'} bad" title="${esc(rangeTxt(s.curriculum,t.l))}">${t.l} ${t.t==='n'?'جديد':'مراجعة'} · ${t.c?`<bdi dir="ltr">${pc(t.g||0)}</bdi>${t.d?' · '+dl(t.d):''}`:'لم يختبر، انتهت المدة'}</span>`).join('')}</span></td>
+ <td>${o.min==null?'—':`<span class="${rep?'tag':'pill'} bad"><bdi dir="ltr">${pc(o.min)}</bdi></span>`}</td><td><bdi dir="ltr">${o.av==null?'—':pc(o.av)}</bdi></td></tr>`}).join('')}
 function fillFailed(C){const r=failList(C),sum=(a,f)=>a.reduce((x,o)=>x+f(o),0);
  const nN=sum(r,o=>o.F.filter(t=>t.t==='n').length),nR=sum(r,o=>o.F.filter(t=>t.t==='r').length);
  $('xstats').innerHTML=`<div class="ms bad"><b>${r.length}</b><span>طالبًا غير مجتاز</span></div><div class="ms bad"><b>${nN+nR}</b><span>مستوى غير مجتاز</span></div><div class="ms"><b>${nN}</b><span>حفظ جديد</span></div><div class="ms"><b>${nR}</b><span>مراجعة</span></div><div class="ms"><b>${sum(r,o=>o.faces)}</b><span>وجهًا تحتاج إعادة</span></div><div class="ms"><b>${new Set(r.map(o=>o.s.halaqa)).size}</b><span>حلقات</span></div>`;
@@ -1655,6 +1663,7 @@ acts.reportFailed=function(){const C=cfg(),r=failList(C),yr=iso=>dl(iso)+' '+iso
  showReport('تقرير الطلاب غير المجتازين','failed-report.html',body);if(repState)repState.to={}};
 
 /* ---------- الأحداث ---------- */
+acts.goFail=function(b){ui.xq='';ui.xc='';ui.xt='';ui.xh=(b&&b.dataset&&b.dataset.h!=null)?String(b.dataset.h):'-1';if(location.hash==='#failed')render();else location.hash='#failed'};
 acts.goRem=function(b){ui.rf='';ui.rq='';ui.rc='';ui.rh=(b&&b.dataset&&b.dataset.h!=null)?String(b.dataset.h):'-1';if(location.hash==='#remaining')render();else location.hash='#remaining'};
 acts.goStu=function(b){ui.srem=b.dataset.f||'';ui.status='نشط';ui.halaqa='-1';ui.cur='';ui.q='';if(location.hash==='#students')render();else location.hash='#students'};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&acts[b.dataset.act]){e.preventDefault();acts[b.dataset.act](b)}});
