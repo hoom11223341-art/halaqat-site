@@ -220,9 +220,9 @@ label.btn{display:inline-block;text-align:center}
 .crow .chd a{color:inherit;text-decoration:none}.crow .chd a:hover{text-decoration:underline}
 
 /* ================= v2: واجهة مبسطة ولوحة مؤشرات ================= */
-:root{--c-ex:#2f7a4f;--c-vg:#2b6a8a;--c-gd:#c49028;--c-fl:#b2493a;--sh:0 1px 2px rgba(38,48,58,.06),0 4px 14px rgba(38,48,58,.05);--r:14px}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-ex:#7fcf9e;--c-vg:#7fbfdf;--c-gd:#e6bd78;--c-fl:#f0a091;--sh:none}}
-:root[data-theme="dark"]{--c-ex:#7fcf9e;--c-vg:#7fbfdf;--c-gd:#e6bd78;--c-fl:#f0a091;--sh:none}
+:root{--c-nt:#b9b0a5;--c-ex:#2f7a4f;--c-vg:#2b6a8a;--c-gd:#c49028;--c-fl:#b2493a;--sh:0 1px 2px rgba(38,48,58,.06),0 4px 14px rgba(38,48,58,.05);--r:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-nt:#5c646c;--c-ex:#7fcf9e;--c-vg:#7fbfdf;--c-gd:#e6bd78;--c-fl:#f0a091;--sh:none}}
+:root[data-theme="dark"]{--c-nt:#5c646c;--c-ex:#7fcf9e;--c-vg:#7fbfdf;--c-gd:#e6bd78;--c-fl:#f0a091;--sh:none}
 body{padding-block:0 40px}
 body::before{opacity:.035}
 .wrap{gap:22px}
@@ -585,7 +585,7 @@ const rcls=p=>p>=.8?'ok':p>=.6?'warn':'bad';
 function donut(seg,total,cap){const r=62,c=2*Math.PI*r;let off=0;
  const arcs=total?seg.filter(x=>x.v).map(x=>{const len=x.v/total*c,gap=seg.filter(y=>y.v).length>1?2:0,a=`<circle cx="85" cy="85" r="${r}" stroke="${x.col}" stroke-dasharray="${Math.max(0,len-gap).toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 85 85)"/>`;off+=len;return a}).join(''):'';
  return `<div class="donut"><svg viewBox="0 0 170 170" role="img" aria-label="${esc(cap)}"><circle cx="85" cy="85" r="${r}" stroke="var(--track)"/>${arcs}<text class="dc" x="85" y="82">${total}</text><text class="dl" x="85" y="104">${esc(cap)}</text></svg>
- <div class="dleg">${seg.map(x=>`<button type="button" data-act="openLevels" data-k="${x.k}"><i style="background:${x.col}"></i><span>${x.n}</span><b>${x.v}</b><small>${total?pc(x.v/total):'—'}</small></button>`).join('')}</div></div>`}
+ <div class="dleg">${seg.map(x=>`<button type="button" ${x.k==='left'?'data-act="goRem"':`data-act="openLevels" data-k="${x.k}"`}><i style="background:${x.col}"></i><span>${x.n}</span><b>${x.v}</b><small>${total?pc(x.v/total):'—'}</small></button>`).join('')}</div></div>`}
 function vOverview(C){
  const L=active();if(!allStudents().length)return emptyState();
  const m=metrics(L,C.W),today=todayISO();
@@ -626,7 +626,7 @@ function vOverview(C){
   <div class="panel"><div class="ph"><h3>ترتيب الحلقات <small>نسبة الإنجاز</small></h3><a href="#halaqat">كل الحلقات ←</a></div>
    ${hq.map(h=>`<a class="rk" href="#halaqa-${h.i}"><span class="rb">${h.rank}</span><span class="rn">${esc(h.name)}<small>${esc(h.teacher||'—')} · ${h.n} طالب${h.avg==null?'':' · متوسط '+pc(h.avg)}</small></span><span class="bar ${h.pct>=.8?'ok':''}" role="img" aria-label="${pc(h.pct)}"><i style="width:${(h.pct*100).toFixed(1)}%"></i></span><span class="rv">${pc(h.pct)}</span></a>`).join('')}</div>
   <div class="panel"><div class="ph"><h3>توزيع التقديرات</h3><span class="hint" style="margin:0">اضغط لعرض الطلاب</span></div>
-   ${donut([{k:'ex',n:'ممتاز',v:m.exc,col:'var(--c-ex)'},{k:'vg',n:'جيد جدًا',v:m.vg,col:'var(--c-vg)'},{k:'good',n:'جيد',v:good,col:'var(--c-gd)'},{k:'fail',n:'لم يجتز',v:m.fail,col:'var(--c-fl)'}],m.done,'مستوى منجز')}</div>
+   ${donut([{k:'ex',n:'ممتاز',v:m.exc,col:'var(--c-ex)'},{k:'vg',n:'جيد جدًا',v:m.vg,col:'var(--c-vg)'},{k:'good',n:'جيد',v:good,col:'var(--c-gd)'},{k:'fail',n:'لم يجتز',v:m.fail,col:'var(--c-fl)'},{k:'left',n:'لم يُختبر',v:m.left,col:'var(--c-nt)'}],m.tot,'إجمالي المستويات')}</div>
  </div>
  <div class="dgrid eq">
   <div class="panel"><div class="ph"><h3>تحتاج متابعة</h3></div><div class="alerts">
@@ -1652,6 +1652,7 @@ acts.reportFailed=function(){const C=cfg(),r=failList(C),yr=iso=>dl(iso)+' '+iso
  showReport('تقرير الطلاب غير المجتازين','failed-report.html',body);if(repState)repState.to={}};
 
 /* ---------- الأحداث ---------- */
+acts.goRem=function(){ui.rf='';location.hash='#remaining'};
 acts.goStu=function(b){ui.srem=b.dataset.f||'';ui.status='نشط';ui.halaqa='-1';ui.cur='';ui.q='';if(location.hash==='#students')render();else location.hash='#students'};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&acts[b.dataset.act]){e.preventDefault();acts[b.dataset.act](b)}});
 document.addEventListener('input',e=>{const t=e.target;
