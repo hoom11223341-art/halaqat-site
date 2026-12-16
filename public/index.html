@@ -984,7 +984,7 @@ const REPCSS=`@font-face{font-family:'LatinDigits';src:local('Arial'),local('Hel
 .rpage .gcols{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.rpage .gc{border:1px solid #e0d5c2;border-radius:10px;padding:7px 9px;background:#fbf8f3;break-inside:avoid}.rpage .gc h4{margin:0 0 6px;font-size:12.5px;display:flex;justify-content:space-between;color:#27323c}.rpage .gc.ok2{border-top:4px solid #3b8a5c}.rpage .gc.bad2{border-top:4px solid #9d3f31}.rpage .gc.wt2{border-top:4px solid #c5a572}.rpage .gc .chips span{font-size:10.5px;padding:0 7px}
 .rpage .hsec{margin:6px 0 4px;padding:10px 14px;border-radius:10px;background:linear-gradient(90deg,#27323c,#3d5266);color:#fff;border-bottom:4px solid #c5a572}.rpage .hsec h1{margin:0;font-size:19px}.rpage .hsec span{font-size:12px;color:#e8dcc4}
 .rpage .hq3{margin:10px 0 14px}.rpage .hq3 h3{margin:0 0 5px;padding:6px 12px;border-radius:8px;background:#f1e8d8;border-right:4px solid #c5a572;font-size:13.5px;color:#27323c;break-after:avoid}.rpage .hq3 h3 small{font-weight:500;font-size:11px;color:#6b7782;margin-right:8px}
-.rpage .lvw{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:3px}.rpage .lvw .tag,.rpage td .tag{white-space:nowrap}
+.rpage .chips span{white-space:nowrap}.rpage .lvw{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:3px}.rpage .lvw .tag,.rpage td .tag{white-space:nowrap}
 .rpage .note2{background:#fbf6ea;border:1px solid #ecdcb6;border-right:4px solid #c5a572;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:12px;color:#3a454f}`;
 const gk=g=>g>=.9?'ex':g>=.8?'vg':g>=.7?'gd':'fl',gbar=g=>g>=.9?'g':g>=.8?'b':g>=.7?'y':'r';
 function repHead(title,meta){const logo=(document.querySelector('.logo img')||{}).src||'';
@@ -1064,7 +1064,7 @@ let repState=null;
 function showReport(title,fname,body){
  body=body+'</div>';repState={title,fname,body};
  let r=$('rep');if(r)r.remove();r=document.createElement('div');r.id='rep';r.setAttribute('role','dialog');r.setAttribute('aria-modal','true');
- r.innerHTML=`<style>${REPCSS}</style><div class="rbar"><button class="btn" data-act="printReport">طباعة / حفظ PDF</button><button class="btn ghost" data-act="saveReportHtml">حفظ نسخة HTML</button><button class="btn wa" id="shpdf" data-act="sharePdf">إرسال PDF (واتساب)</button><span id="shwa"></span><button class="btn ghost" data-act="closeReport">إغلاق</button>
+ r.innerHTML=`<style>${REPCSS}</style><div class="rbar"><button class="btn" data-act="printReport">طباعة / حفظ PDF</button><button class="btn ghost" data-act="saveReportHtml">حفظ نسخة HTML</button><button class="btn wa" id="shpdf" data-act="sharePdf">إرسال PDF (واتساب)</button><button class="btn wa" id="shimg" data-act="shareImg">حفظ / إرسال كصورة</button><span id="shwa"></span><button class="btn ghost" data-act="closeReport">إغلاق</button>
   <p class="rh">في نافذة الطباعة اختر \u00abحفظ كملف PDF\u00bb كوجهة. إن لم تظهر النافذة، اضغط \u00abحفظ نسخة HTML\u00bb ثم افتح الملف وستظهر الطباعة تلقائيًا.</p></div><article class="rpage">${body}</article>`;
  document.body.appendChild(r);document.body.style.overflow='hidden';r.scrollTop=0}
 function openReport(i,d){const C=cfg(),h=C.halaqat[i];if(!h)return;showReport((d?'التقرير التفصيلي لحلقة ':'تقرير حلقة ')+h.name,'halaqa-'+(d?'detailed-':'')+'report-'+(i+1)+'.html',reportBody(C,i,d));if(repState)repState.to={phone:h.phone||'',name:h.teacher||'',kind:'t'}}
@@ -1128,7 +1128,7 @@ function tgtReportBody(C){
  <p class="n">اللون يقارن نسبة الحلقة بمستهدف المجمع: أخضر محقق، برتقالي قريب (70% من المستهدف فأكثر)، أحمر يحتاج متابعة.</p>
  <div class="ft">أُعدّ هذا التقرير من نظام متابعة الحلقات بتاريخ ${yrD(todayISO())}</div>`}
 acts.openReport=function(b){openReport(+b.dataset.i,b.dataset.d==='1')};
-acts.reportStudent=function(b){const s=st.students[b.dataset.id];if(!s)return;const C=cfg();showReport('تقرير الطالب '+s.name,'student-report.html',studentReportBody(C,{...s,id:b.dataset.id}))};
+acts.reportStudent=function(b){const s=st.students[b.dataset.id];if(!s)return;const C=cfg();showReport('تقرير الطالب '+s.name,'student-report.html',studentReportBody(C,{...s,id:b.dataset.id}));if(repState)repState.to={phone:s.phone||'',parent:s.name}};
 acts.reportFinishers=function(){const C=cfg();showReport('تقرير من أتموا جميع المستويات','finishers-report.html',finReportBody(C))};
 acts.reportStudents=function(){const C=cfg();showReport('تقرير الطلاب التفصيلي','students-report.html',stuAllBody(C))};
 acts.reportHalaqat=function(b){const C=cfg(),d=b&&b.dataset&&b.dataset.d==='1';showReport(d?'التقرير التفصيلي للحلقات':'تقرير الحلقات',d?'halaqat-detailed-report.html':'halaqat-report.html',hqReportBody(C,d))};
@@ -1157,6 +1157,24 @@ async function reportPdfBlob(){await loadPdfLibs();const el=document.querySelect
    const cx=pc2.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,pc2.width,pc2.height);cx.drawImage(cv,0,Math.round(y*sc),pc2.width,pc2.height,0,0,pc2.width,pc2.height);
    if(!first)pdf.addPage();first=false;pdf.addImage(pc2.toDataURL('image/jpeg',.9),'JPEG',M,M,pw,hh/pxmm);y=end}
   return pdf.output('blob')}finally{f.remove()}}
+async function reportPngBlob(){await loadPdfLibs();const el=document.querySelector('#rep .rpage'),W=760;
+ const f=document.createElement('iframe');f.style.cssText=`position:fixed;left:0;top:0;width:${W}px;height:1000px;opacity:0;pointer-events:none;z-index:-1;border:0`;document.body.appendChild(f);
+ try{const d=f.contentDocument;d.open();d.write('\x3c!DOCTYPE html>\x3chtml dir="ltr">\x3chead>\x3cmeta charset="utf-8">\x3clink rel="stylesheet" href="https:\x2f\x2ffonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">\x3cstyle>'+REPCSS+' html,body{margin:0;background:#fff}.rpage{margin:0;box-shadow:none;width:'+W+'px;max-width:none}\x3c/style>\x3c/head>\x3cbody>'+el.outerHTML+'\x3c/body>\x3c/html>');d.close();
+  await new Promise(r=>setTimeout(r,60));try{if(d.fonts&&d.fonts.ready)await Promise.race([d.fonts.ready,new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  const root=d.body.firstElementChild,H=root.scrollHeight;f.style.height=H+'px';await new Promise(r=>setTimeout(r,60));
+  const sc=Math.max(1,Math.min(2,30000/H)),cv=await html2canvas(root,{scale:sc,foreignObjectRendering:true,backgroundColor:'#ffffff',width:W,height:H,windowWidth:W,windowHeight:H,scrollX:0,scrollY:0,logging:false});
+  return await new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(new Error('png')),'image/png'))}finally{f.remove()}}
+acts.shareImg=async function(){if(!repState)return;const b=$('shimg'),w=$('shwa'),lbl=b.textContent;b.disabled=true;b.textContent='جارٍ تجهيز الصورة…';if(w)w.innerHTML='';
+ try{const blob=await reportPngBlob(),fname=repState.fname.replace(/\.html?$/i,'')+'.png',file=new File([blob],fname,{type:'image/png'}),to=repState.to||{};
+  const text=to.parent?`السلام عليكم ورحمة الله وبركاته\nولي أمر الطالب: ${to.parent}\nنرفق لكم تقرير متابعة ابنكم.\nمجمع حلق الزبير بن العوام لتحفيظ القرآن الكريم بعنيزة`:`السلام عليكم ورحمة الله وبركاته${to.name?'\nالأستاذ '+to.name:''}\nمرفق ${repState.title}.\nمجمع حلق الزبير بن العوام لتحفيظ القرآن الكريم بعنيزة`;
+  let shared=false;
+  if(navigator.canShare&&navigator.share){try{if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:repState.title,text});shared=true;toast('تمت المشاركة')}}catch(e){if(e&&e.name==='AbortError')shared=true}}
+  if(!shared){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+   if(w)w.innerHTML=`<a class="btn wa2" href="${esc(waLink({phone:to.phone||''},text+'\n(الصورة مرفقة)'))}" target="_blank" rel="noopener">فتح واتساب وإرفاق الصورة</a>`;
+   toast('نُزّلت الصورة. افتح واتساب وأرفقها في المحادثة.')}}
+ catch(e){toast('تعذّر تجهيز الصورة',true)}
+ finally{b.disabled=false;b.textContent=lbl}};
+acts.studentImg=async function(b){acts.reportStudent(b);await new Promise(r=>setTimeout(r,80));document.querySelectorAll('#rep .rpage .meta span').forEach(x=>{if(x.textContent.indexOf('المعلم:')===0)x.remove()});acts.shareImg()};
 acts.sharePdf=async function(){if(!repState)return;const b=$('shpdf'),w=$('shwa'),lbl=b.textContent;b.disabled=true;b.textContent='جارٍ تجهيز PDF…';if(w)w.innerHTML='';
  try{const blob=await reportPdfBlob();
   const fname=repState.fname.replace(/\.html?$/i,'')+'.pdf',file=new File([blob],fname,{type:'application/pdf'}),to=repState.to||{};
@@ -1487,7 +1505,7 @@ function openStudent(id,keep){
   <td>${t.c?`<span class="pill ${lcls(t.g)}">${label(t.g)}</span>`:'<span class="pill">'+(t.d?'مجدول':'غير مجدول')+'</span>'}</td>
   ${canWrite?`<td><button class="btn sm" data-act="saveRow" data-id="${esc(id)}" data-i="${i}">حفظ</button></td>`:''}</tr>`).join('')}
  </tbody></table></div>
- <div class="bar2">${canWrite?`<button class="btn" data-act="saveAll" data-id="${esc(id)}">حفظ الكل</button>`:''}<button class="btn ghost" data-act="reportStudent" data-id="${esc(id)}">تقرير الطالب (PDF)</button><a class="btn wa" href="${esc(waLink(s,waReport(C,{...s,id})))}" target="_blank" rel="noopener">إرسال التقرير لولي الأمر (واتساب)</a><a class="btn ghost wa2" href="${esc(waLink(s,waSchedule(C,{...s,id})))}" target="_blank" rel="noopener">إرسال جدول الاختبارات (واتساب)</a>${s.phone?'':'<span class="hint">لم يُسجَّل جوال ولي الأمر، فسيطلب منك واتساب اختيار جهة الاتصال.</span>'}${canWrite?'<span class="hint">\u00abحفظ الكل\u00bb يحفظ بيانات الطالب وكل المواعيد والدرجات دفعة واحدة.</span>':''}</div>
+ <div class="bar2">${canWrite?`<button class="btn" data-act="saveAll" data-id="${esc(id)}">حفظ الكل</button>`:''}<button class="btn ghost" data-act="reportStudent" data-id="${esc(id)}">تقرير الطالب (PDF)</button><button class="btn wa" data-act="studentImg" data-id="${esc(id)}">إرسال التقرير لولي الأمر (صورة)</button><a class="btn ghost wa2" href="${esc(waLink(s,waReport(C,{...s,id})))}" target="_blank" rel="noopener">التقرير كرسالة نصية</a><a class="btn ghost wa2" href="${esc(waLink(s,waSchedule(C,{...s,id})))}" target="_blank" rel="noopener">إرسال جدول الاختبارات (واتساب)</a>${s.phone?'':'<span class="hint">لم يُسجَّل جوال ولي الأمر، فسيطلب منك واتساب اختيار جهة الاتصال.</span>'}${canWrite?'<span class="hint">\u00abحفظ الكل\u00bb يحفظ بيانات الطالب وكل المواعيد والدرجات دفعة واحدة.</span>':''}</div>
  ${canWrite?`<div class="bar2"><button class="btn ghost" data-act="promote" data-id="${esc(id)}" ${canPromote?'':'disabled'}>إضافة المستوى التالي (${s.level+1})</button><span class="hint">${canPromote?'يُضاف مستوى جديد للحفظ بعد إنجاز مستوى الحفظ الحالي.':s.level>=CMAX[s.curriculum]?'هذا آخر مستوى في المنهج.':'يتاح بعد تسجيل نتيجة مستوى الحفظ الحالي.'}</span></div>`:''}`);
  if(keep)modal={t:'student',id}}
 function openAdd(pre){const C=cfg();modal={t:'add',pre};
