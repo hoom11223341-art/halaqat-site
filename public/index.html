@@ -1274,10 +1274,10 @@ function tplDate(x){if(!x||x.v==null||x.v==='')return '';
  const t=lat(String(x.v)).trim();let m=t.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);if(m)return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
  m=t.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);if(m)return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return null}
 const CUR_N=v=>{v=lat(String(v||'')).trim();if(/^[1-4]$/.test(v))return +v;const i=ORD.findIndex(o=>v.includes(o));return i>=0?i+1:0};
-function parseTplStudents(ws){const C=cfg(),rg=XLSX.utils.decode_range(ws['!ref']||'A1'),HQ=new Set(C.halaqat.map(h=>h.name)),out=[],errs=[];const all=allStudents();
+function parseTplStudents(ws){const C=cfg(),rg=XLSX.utils.decode_range(ws['!ref']||'A1'),HQ=new Set(C.halaqat.map(h=>h.name)),out=[],errs=[],newHq=new Set();const all=allStudents();
  for(let r=1;r<=rg.e.r;r++){const id=tplStr(ws,r,0),name=tplStr(ws,r,1),hq=tplStr(ws,r,2),cv=tplStr(ws,r,3),lv=tplStr(ws,r,4);if(!name&&!id&&!hq)continue;const row=r+1;
   if(!name){errs.push(`الصف ${row}: اسم الطالب فارغ`);continue}
-  if(!HQ.has(hq)){errs.push(`الصف ${row} (${name}): الحلقة \u00ab${hq}\u00bb غير موجودة في الموقع`);continue}
+  if(!hq){errs.push(`الصف ${row} (${name}): اسم الحلقة فارغ`);continue}if(!HQ.has(hq))newHq.add(hq);
   const c=CUR_N(cv),L=Math.round(N(lv));if(!c){errs.push(`الصف ${row} (${name}): المنهج يجب أن يكون من 1 إلى 4`);continue}
   if(!(L>=1&&L<=CMAX[c])){errs.push(`الصف ${row} (${name}): مستويات المنهج ${ORD[c-1]} من 1 إلى ${CMAX[c]}`);continue}
   const stt=tplStr(ws,r,5),status=['نشط','منسحب','منقول','متخرج'].includes(stt)?stt:'نشط',nid=tplStr(ws,r,6).replace(/\D/g,''),phRaw=tplStr(ws,r,7),phone=normPhone(phRaw),notes=tplStr(ws,r,8);
@@ -1285,8 +1285,8 @@ function parseTplStudents(ws){const C=cfg(),rg=XLSX.utils.decode_range(ws['!ref'
   if(phRaw&&!phone){errs.push(`الصف ${row} (${name}): رقم الجوال غير صحيح`);continue}
   const ex=(id&&st.students[id])?{...st.students[id],id}:all.find(x=>x.name===name&&x.halaqa===hq)||null;
   out.push({row,ex,v:{name,halaqa:hq,curriculum:c,level:L,status,nid,phone,notes}})}
- return {rows:out,errs}}
-function planStudents(P){const add=[],chg=[],same=[],errs=[...P.errs];const nids=new Map();
+ return {rows:out,errs,newHq:[...newHq]}}
+function planStudents(P){const add=[],chg=[],same=[],errs=[...P.errs],newHq=P.newHq||[];const nids=new Map();
  P.rows.forEach(x=>{if(x.v.nid){if(nids.has(x.v.nid)){errs.push(`الصف ${x.row} (${x.v.name}): رقم الهوية مكرر في الملف`);x.bad=1}nids.set(x.v.nid,1)}});
  P.rows.forEach(x=>{if(x.bad)return;const v=x.v;
   if(!x.ex){add.push({...v,tests:canonTests({tests:[],curriculum:v.curriculum},v.curriculum,v.level)});return}
@@ -1297,7 +1297,7 @@ function planStudents(P){const add=[],chg=[],same=[],errs=[...P.errs];const nids
   const doc={name:v.name,halaqa:v.halaqa,curriculum:v.curriculum,level:v.level,status:v.status,notes,nid:v.nid,phone:v.phone,tests};
   const before={name:s.name,halaqa:s.halaqa,curriculum:s.curriculum,level:s.level,status:s.status,notes:s.notes||'',nid:s.nid||'',phone:s.phone||'',tests:s.tests};
   if(JSON.stringify(before)===JSON.stringify(doc))same.push(x);else chg.push({id:x.ex.id,doc})});
- return {add,chg,same,errs}}
+ return {add,chg,same,errs,newHq}}
 function parseTplExams(ws){const rg=XLSX.utils.decode_range(ws['!ref']||'A1'),errs=[],edits=new Map();let nd=0,nc=0,ng=0,same=0;const all=allStudents();
  for(let r=1;r<=rg.e.r;r++){const id=tplStr(ws,r,0),name=tplStr(ws,r,1),hq=tplStr(ws,r,2),lv=Math.round(N(tplStr(ws,r,4))),ty=tplStr(ws,r,5);if(!id&&!name)continue;const row=r+1;
   const s0=(id&&st.students[id])?{...st.students[id],id}:all.find(x=>x.name===name&&x.halaqa===hq);if(!s0){errs.push(`الصف ${row}: الطالب \u00ab${name}\u00bb غير موجود في الموقع`);continue}
@@ -1314,7 +1314,7 @@ function parseTplExams(ws){const rg=XLSX.utils.decode_range(ws['!ref']||'A1'),er
 let tplImp=null;
 function tplPreview(kind,name){const P=tplImp;const errBox=P.errs.length?`<div class="warnbox" style="text-align:right;margin:10px 0"><b>${P.errs.length} صفًا لن يُطبَّق:</b>${P.errs.slice(0,10).map(w=>`<div>${esc(w)}</div>`).join('')}${P.errs.length>10?`<div>و${P.errs.length-10} أخرى</div>`:''}</div>`:'';
  const n=kind==='s'?P.add.length+P.chg.length:P.list.length;
- const stats=kind==='s'?`<div class="stats"><div><b>${P.add.length}</b><span>طلاب جدد</span></div><div><b>${P.chg.length}</b><span>ستتغير بياناتهم</span></div><div><b>${P.same.length}</b><span>بلا تغيير</span></div><div><b>${P.errs.length}</b><span>صفوف فيها خطأ</span></div></div>`
+ const stats=kind==='s'?`<div class="stats"><div><b>${P.add.length}</b><span>طلاب جدد</span></div><div><b>${P.chg.length}</b><span>ستتغير بياناتهم</span></div><div><b>${P.same.length}</b><span>بلا تغيير</span></div><div><b>${P.errs.length}</b><span>صفوف فيها خطأ</span></div></div>${P.newHq&&P.newHq.length?`<p class="hint">حلقات جديدة ستُضاف تلقائيًا: <b>${P.newHq.map(esc).join('، ')}</b> (أضف اسم المعلم لاحقًا من صفحة الحلقات)</p>`:''}`
   :`<div class="stats"><div><b>${P.nd}</b><span>موعد يُحدَّد أو يتغيّر</span></div><div><b>${P.nc}</b><span>موعد يُلغى</span></div><div><b>${P.ng}</b><span>درجة تُسجَّل</span></div><div><b>${P.list.length}</b><span>طالبًا يتأثر</span></div></div>${P.odd.length?`<p class="hint">تواريخ ليست ضمن التواريخ المعتمدة: ${P.odd.map(d=>dl(d)).join('، ')}</p>`:''}`;
  return `<div class="mhead"><div><h3>معاينة ${kind==='s'?'قالب بيانات الطلاب':'قالب مواعيد الاختبارات'}</h3><p>${esc(name)}</p></div><button class="x" data-act="closeModal" aria-label="إغلاق">×</button></div>
  ${stats}${errBox}<p class="hint" id="imp-prog" aria-live="polite"></p>
@@ -1324,6 +1324,7 @@ acts.runTpl=async function(){if(impBusy||!tplImp)return;const P=tplImp,jobs=[],s
  if(P.kind==='s'){P.add.forEach((x,i)=>jobs.push(['set','s'+stamp+String(i).padStart(3,'0'),x]));P.chg.forEach(x=>jobs.push(['set',x.id,x.doc]))}
  else P.list.forEach(e=>{const s=e.s;jobs.push(['set',e.id,{name:s.name,halaqa:s.halaqa,curriculum:s.curriculum,level:s.level,status:s.status,notes:s.notes||'',nid:s.nid||'',phone:s.phone||'',tests:s.tests}])});
  impBusy=true;$('imp-run').disabled=true;const prog=$('imp-prog');let ok=0,err=null;
+ if(P.kind==='s'&&P.newHq&&P.newHq.length){const C=cfg(),add=P.newHq.filter(n=>!C.halaqat.some(h=>h.name===n));if(add.length&&!(await saveCfg({halaqat:[...clone(C.halaqat),...add.map(n=>({name:n,teacher:''}))]}))){impBusy=false;$('imp-run').disabled=false;toast('تعذّر إضافة الحلقات الجديدة',true);return}}
  try{if(db.applyJobs){for(let i=0;i<jobs.length;i+=40){const ch=jobs.slice(i,i+40);await db.applyJobs(ch.map(j=>({op:j[0],id:j[1],doc:j[2]})));ok+=ch.length;if(prog)prog.textContent=`جارٍ الحفظ… ${ok} من ${jobs.length}`}}
   else for(const j of jobs){await db.doc('students/'+j[1]).set(j[2]);ok++;if(prog)prog.textContent=`جارٍ الحفظ… ${ok} من ${jobs.length}`}}
  catch(e){err=e}
