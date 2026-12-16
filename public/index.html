@@ -315,6 +315,7 @@ button.ms,a.ms{cursor:pointer}button.ms:hover,a.ms:hover{border-color:var(--acce
 .dleg button{display:grid;grid-template-columns:12px 1fr auto auto;gap:8px;align-items:center;background:none;border:1px solid transparent;border-radius:8px;padding:6px 8px;cursor:pointer;text-align:right;font:inherit;color:inherit}
 .dleg button:hover{background:var(--soft);border-color:var(--track)}
 .dleg i{width:12px;height:12px;border-radius:4px}
+.dtot{display:grid;grid-template-columns:12px 1fr auto auto;gap:8px;align-items:center;padding:8px 8px 2px;margin-top:2px;border-top:1px solid var(--line);font-weight:700}.dtot b{font-variant-numeric:tabular-nums}.dtot small{color:var(--muted);font-variant-numeric:tabular-nums;min-width:44px;text-align:left}
 .dleg b{font-variant-numeric:tabular-nums}.dleg small{color:var(--muted);font-variant-numeric:tabular-nums;min-width:44px;text-align:left}
 .tgl{display:flex;flex-direction:column;gap:12px}
 .tgl .tr2{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:4px 10px;align-items:center}
@@ -585,7 +586,7 @@ const rcls=p=>p>=.8?'ok':p>=.6?'warn':'bad';
 function donut(seg,total,cap){const r=62,c=2*Math.PI*r;let off=0;
  const arcs=total?seg.filter(x=>x.v).map(x=>{const len=x.v/total*c,gap=seg.filter(y=>y.v).length>1?2:0,a=`<circle cx="85" cy="85" r="${r}" stroke="${x.col}" stroke-dasharray="${Math.max(0,len-gap).toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 85 85)"/>`;off+=len;return a}).join(''):'';
  return `<div class="donut"><svg viewBox="0 0 170 170" role="img" aria-label="${esc(cap)}"><circle cx="85" cy="85" r="${r}" stroke="var(--track)"/>${arcs}<text class="dc" x="85" y="82">${total}</text><text class="dl" x="85" y="104">${esc(cap)}</text></svg>
- <div class="dleg">${seg.map(x=>`<button type="button" ${x.k==='left'?'data-act="goRem"':`data-act="openLevels" data-k="${x.k}"`}><i style="background:${x.col}"></i><span>${x.n}</span><b>${x.v}</b><small>${total?pc(x.v/total):'—'}</small></button>`).join('')}</div></div>`}
+ <div class="dleg">${seg.map(x=>`<button type="button" ${x.k==='left'?'data-act="goRem"':`data-act="openLevels" data-k="${x.k}"`}><i style="background:${x.col}"></i><span>${x.n}</span><b>${x.v}</b><small>${total?pc(x.v/total):'—'}</small></button>`).join('')}<div class="dtot"><i></i><span>المجموع</span><b>${total}</b><small>${total?'100%':'—'}</small></div></div></div>`}
 function vOverview(C){
  const L=active();if(!allStudents().length)return emptyState();
  const m=metrics(L,C.W),today=todayISO();
