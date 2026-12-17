@@ -24,10 +24,11 @@ a{color:var(--gold2)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .hero{max-width:820px;margin:0 auto}
-.hero img{display:block;width:100%;height:auto;aspect-ratio:1055/580;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
-.food{max-width:620px;margin:-8% auto 0;padding:0 16px;position:relative}
+.hero{padding:14px 12px 0}
+.lg{background:#fff;border-radius:22px;padding:6px 8px;box-shadow:0 0 0 2px var(--goldd),0 12px 30px rgba(0,0,0,.45)}
+.lg img{display:block;width:100%;height:auto;aspect-ratio:1370/350}
+.food{max-width:620px;margin:4px auto 0;padding:0 16px;position:relative}
 .food img{display:block;width:100%;height:auto;aspect-ratio:975/330;-webkit-mask-image:radial-gradient(ellipse 52% 60% at 50% 50%,#000 88%,transparent 100%);mask-image:radial-gradient(ellipse 52% 60% at 50% 50%,#000 88%,transparent 100%);filter:drop-shadow(0 10px 20px rgba(0,0,0,.5))}
-.hero.sm img{aspect-ratio:auto;max-height:240px;object-fit:cover;object-position:top}
 .bar0{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
 .pill{font-size:14px;font-weight:700;padding:5px 14px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:var(--gold2)}
 .conn::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--soft);margin-inline-end:6px;vertical-align:middle}
@@ -169,9 +170,8 @@ textarea{width:100%;min-height:76px;font-size:16px;border-radius:16px;padding:12
  body>*:not(#report){display:none!important}
  #report{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:var(--body);color:#2a1708}
 }
-#report .cv{position:relative;border-radius:5mm;overflow:hidden;height:70mm;background:#2a1708 url(img/top.jpg) center/cover}
-#report .cv::before{content:"";position:absolute;inset:0;backdrop-filter:blur(6px) brightness(.55);-webkit-backdrop-filter:blur(6px) brightness(.55)}
-#report .cv img{position:relative;width:100%;height:100%;object-fit:contain;display:block}
+#report .cv{border:.4mm solid #e2cfa6;border-radius:4mm;padding:2mm 3mm;background:#fff}
+#report .cv img{display:block;width:100%;height:auto}
 #report .ttl{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;margin:6mm 0 4mm;padding-bottom:3mm;border-bottom:.6mm solid #c9952f}
 #report h1{font:400 24pt/1.1 var(--disp);margin:0;color:#4a2a13}
 #report .ttl p{margin:1mm 0 0;font-size:10pt;color:#7a5a38}
@@ -211,11 +211,11 @@ textarea{width:100%;min-height:76px;font-size:16px;border-radius:16px;padding:12
 #report .brk{break-before:page}
 footer{position:relative;max-width:820px;margin:10px auto 0}
 footer img{display:block;width:100%;height:auto;aspect-ratio:1055/363;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
-footer p{position:absolute;inset-inline:0;top:0;margin:0;text-align:center;font:400 18px var(--disp);color:var(--gold2)}
+footer p{margin:0 0 -6px;position:relative;text-align:center;font:400 18px var(--disp);color:var(--gold2)}
 </style>
 </head>
 <body>
-<div class="hero" id="hero"><img src="img/top.jpg" alt="مسابقة شعبيات للأكلات الشتوية — شعارات واعد وشتاء الأجيال وأطايب وطويق"></div>
+<div class="hero" id="hero"><div class="lg"><img src="img/logos.jpg" alt="مسابقة شعبيات واعد — نادي واعد التربوي، لجنة أطايب للبرامج الاجتماعية"></div></div>
 <div class="food" id="food"><img src="img/food.jpg" alt="أطباق شعبية شتوية"></div>
 <div id="app"><p class="muted" style="text-align:center">جارٍ التحميل…</p></div>
 <footer><p>#أطايب_واعد</p><img src="img/foot.jpg" alt="جلسة شعبية بدلة ونار في غضا عنيزة — واعد لجيل رائد" loading="lazy"></footer>
@@ -409,8 +409,8 @@ async function exportPdf(){
  const jcell=e=>e?ar(sum(e))+(full(e)?"":"*"):"—";
  const top=fin.slice(0,3);
  const notes=all.flatMap(x=>x.per.map((e,k)=>e&&e.note?`<p class="nt"><b>${esc(x.g.name)}</b> · ${esc(jName(k+1))}: ${esc(e.note)}</p>`:"")).join("");
- $("report").innerHTML=`<div class="cv"><img src="img/top.jpg" alt=""></div>
- <div class="ttl"><div><h1>تقرير نتائج مسابقة شعبيات</h1><p>مسابقة الأكلات الشتوية · لجنة أطايب للبرامج الاجتماعية · غضا عنيزة</p></div><div class="dt">${esc(d1)}<br>${esc(d2)}<br>${esc(tm)}</div></div>
+ $("report").innerHTML=`<div class="cv"><img src="img/logos.jpg" alt=""></div>
+ <div class="ttl"><div><h1>تقرير نتائج مسابقة شعبيات</h1><p>مسابقة الأكلات الشتوية · نادي واعد التربوي · لجنة أطايب للبرامج الاجتماعية · غضا عنيزة</p></div><div class="dt">${esc(d1)}<br>${esc(d2)}<br>${esc(tm)}</div></div>
  <div class="kp"><div><b>${ar(gs)}</b><span>مجموعة مشاركة</span></div><div><b>${ar(fin.length)}</b><span>اكتمل تقييمها</span></div><div><b>${ar(3)}</b><span>مقيّمين</span></div><div><b>${ar(M)}</b><span>الدرجة العظمى</span></div></div>
  ${top.length?`<h3>الفائزون</h3><div class="wn">${top.map((x,i)=>`<div class="w${i+1}"><i>${ar(x.rank)}</i><em>${PL[x.rank]||""}</em><strong>${esc(x.g.name)}</strong><b>${ar(x.total)}</b> <em>من ${ar(M)} · ${pct(x)}</em></div>`).join("")}</div>`:""}
  <h3>الترتيب العام</h3>
