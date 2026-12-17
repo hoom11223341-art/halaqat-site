@@ -129,16 +129,19 @@ textarea{width:100%;min-height:76px;font-size:16px;border-radius:16px;padding:12
 .pd.r2{order:1;min-height:160px;background:var(--card);border:1.5px solid #8d8778}.pd.r2 .m{background:radial-gradient(circle at 35% 30%,#fff,#c9c3b6 55%,#8d8778)}
 .pd.r3{order:3;min-height:145px;background:var(--card);border:1.5px solid #9a6438}.pd.r3 .m{background:radial-gradient(circle at 35% 30%,#ffd9b0,#c08a5a 55%,#8a5530)}
 .tbl{border-radius:18px;overflow:hidden;margin:10px 0}
-.tr{display:grid;grid-template-columns:2.3em minmax(0,1fr) repeat(3,2.6em) 3.4em;gap:4px;align-items:center;padding:12px 10px;border-top:1px solid var(--line);width:100%;border-inline:0;border-bottom:0;background:transparent;text-align:start}
+.tr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px;border-top:1px solid var(--line);width:100%;border-inline:0;border-bottom:0;background:transparent;text-align:start}
 .tr:first-child{border-top:0}
-.tr.hd{background:var(--card2);font-size:12px;color:var(--soft);padding-block:8px}
-.tr .rk{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:400 18px var(--disp);background:var(--card2);color:var(--gold2)}
+.tr .rk{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font:400 19px var(--disp);background:var(--card2);color:var(--gold2)}
 .tr.p1 .rk{background:var(--gold);color:#2a1708}.tr.p2 .rk{background:#c9c3b6;color:#2a1708}.tr.p3 .rk{background:#c08a5a;color:#2a1708}
-.tr .g{font-weight:700;font-size:15px;line-height:1.3}
-.tr .j{text-align:center;font-size:14px;color:var(--soft)}
-.tr .t{text-align:center;font:400 22px var(--disp);color:var(--gold2)}
-.tr.hd .j,.tr.hd .t{font:inherit;color:inherit}
-.tr.pend .j.x{opacity:.45}
+.tr .g{font-weight:700;font-size:16px;line-height:1.3}
+.tr .t{font:400 26px/1 var(--disp);color:var(--gold2);text-align:left}
+.tr .t small{display:block;font:400 11px var(--body);color:var(--soft);margin-top:2px}
+.js3{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.jc{display:grid;justify-items:center;padding:6px 4px;border-radius:10px;background:var(--bg2);border:1px solid var(--goldd)}
+.jc small{font-size:12px;color:var(--soft);line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jc b{font:400 20px/1.2 var(--disp);color:var(--ink)}
+.jc.x{border:1px dashed var(--line);opacity:.6}.jc.x b{font:500 13px/1.9 var(--body);color:var(--soft)}
+.jc.pt{border-style:dashed}
 .det{padding:4px 12px 14px;background:var(--bg2);border-top:1px dashed var(--line)}
 .bars{display:grid;gap:6px;margin-top:8px}
 .bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:13px}
@@ -376,7 +379,7 @@ function results(){
 }
 function rowHTML(x,i){
  const id=esc(x.g.id),p=x.rank&&x.rank<=3?" p"+x.rank:"";
- return `<button class="tr${p}${x.rank?"":" pend"}" data-row="${id}" aria-expanded="${openRow===x.g.id}"><span class="rk">${x.rank?ar(x.rank):"—"}</span><span class="g">${esc(x.g.name)}</span>${x.per.map(e=>`<span class="j ${full(e)?"":"x"}">${e?ar(sum(e)):"—"}</span>`).join("")}<span class="t">${x.per.some(e=>e)?ar(x.total):"—"}</span></button>`+
+ return `<button class="tr${p}${x.rank?"":" pend"}" data-row="${id}" aria-expanded="${openRow===x.g.id}"><span class="rk">${x.rank?ar(x.rank):"—"}</span><span class="g">${esc(x.g.name)}</span><span class="t">${x.per.some(e=>e)?ar(x.total):"—"}<small>من ${ar(TOTAL*3)}</small></span><span class="js3">${x.per.map((e,k)=>`<span class="jc ${e?(full(e)?"":"pt"):"x"}"><small>${esc(jName(k+1))}</small><b>${e?ar(sum(e))+(full(e)?"":" ·جزئي"):"لم يقيّم"}</b></span>`).join("")}</span></button>`+
  (openRow===x.g.id?`<div class="det"><div class="bars">${C.map((c,k)=>`<div class="bar"><span>${c[2]}</span><div class="trk"><i style="width:${x.crit[k]/(3*MAX)*100}%"></i></div><em>${ar(x.crit[k])}/${ar(3*MAX)}</em></div>`).join("")}</div>${x.per.map((e,k)=>e&&e.note?`<p class="note"><b>${esc(jName(k+1))}:</b> ${esc(e.note)}</p>`:"").join("")}</div>`:"");
 }
 function drawRes(){
@@ -387,8 +390,8 @@ function drawRes(){
  <div class="sum"><div><b>${ar(fin.length)}</b><span>مكتملة التقييم</span></div><div><b>${ar(pend.length)}</b><span>قيد التقييم</span></div><div><b>${ar(TOTAL*3)}</b><span>الدرجة العظمى</span></div></div>
  ${top.length?`<div class="podium">${top.map((x,i)=>`<div class="pd r${i+1}"><div class="m">${ar(x.rank)}</div><div class="nm">${esc(x.g.name)}</div><div class="sc">${ar(x.total)}<small>من ${ar(TOTAL*3)}</small></div></div>`).join("")}</div>
  <div class="row" style="justify-content:center;margin:12px 0"><button class="btn pri big" id="reveal">إعلان الفائزين</button></div>`:""}
- ${fin.length?`<h2>الترتيب النهائي</h2><div class="tbl gb">${hd}${fin.map(rowHTML).join("")}</div><p class="muted">اضغط على أي مجموعة لعرض تفاصيل البنود وملاحظات المقيّمين. عند التعادل يتقدّم الأعلى في «الطعم والتنوع» ثم «التقديم والشكل».</p>`:""}
- ${pend.length?`<h2>قيد التقييم</h2><p class="muted" style="text-align:center;margin-top:-4px">تدخل الترتيب بعد ما يكمل المقيّمون الثلاثة تقييمها</p><div class="tbl gb">${hd}${pend.map(rowHTML).join("")}</div>`:""}
+ ${fin.length?`<h2>الترتيب النهائي</h2><div class="tbl gb">${fin.map(rowHTML).join("")}</div><p class="muted">اضغط على أي مجموعة لعرض تفاصيل البنود وملاحظات المقيّمين. عند التعادل يتقدّم الأعلى في «الطعم والتنوع» ثم «التقديم والشكل».</p>`:""}
+ ${pend.length?`<h2>قيد التقييم</h2><p class="muted" style="text-align:center;margin-top:-4px">تدخل الترتيب بعد ما يكمل المقيّمون الثلاثة تقييمها</p><div class="tbl gb">${pend.map(rowHTML).join("")}</div>`:""}
  ${!gs?`<div class="empty">لا توجد مجموعات بعد. أضفها من «الإعداد».</div>`:""}
  ${gs?`<div class="row"><button class="btn pri" id="pdf">تصدير PDF</button>${fin.length?`<button class="btn" id="copyRes">نسخ النتائج</button>`:""}</div><p class="muted">في نافذة الطباعة اختر «حفظ بتنسيق PDF». إذا فتحت الرابط من داخل واتساب، افتحه في المتصفح أولًا.</p>`:""}`;
  v.onclick=async e=>{
