@@ -157,6 +157,55 @@ textarea{width:100%;min-height:76px;font-size:16px;border-radius:16px;padding:12
 #rv .x{position:absolute;top:14px;left:14px;min-height:44px}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 
+
+#report{display:none}
+@page{size:A4;margin:12mm 11mm 14mm}
+@media print{
+ html,body{background:#fff!important;color:#2a1708}
+ body{background-image:none!important;font-size:11pt}
+ body>*:not(#report){display:none!important}
+ #report{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:var(--body);color:#2a1708}
+}
+#report .cv{position:relative;border-radius:5mm;overflow:hidden;height:70mm;background:#2a1708 url(img/top.jpg) center/cover}
+#report .cv::before{content:"";position:absolute;inset:0;backdrop-filter:blur(6px) brightness(.55);-webkit-backdrop-filter:blur(6px) brightness(.55)}
+#report .cv img{position:relative;width:100%;height:100%;object-fit:contain;display:block}
+#report .ttl{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;margin:6mm 0 4mm;padding-bottom:3mm;border-bottom:.6mm solid #c9952f}
+#report h1{font:400 24pt/1.1 var(--disp);margin:0;color:#4a2a13}
+#report .ttl p{margin:1mm 0 0;font-size:10pt;color:#7a5a38}
+#report .dt{white-space:nowrap;text-align:left;font-size:9pt;color:#7a5a38;line-height:1.5}
+#report .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:0 0 5mm}
+#report .kp div{border:.3mm solid #e2cfa6;border-radius:3mm;padding:2.5mm;text-align:center;background:#fbf4e6}
+#report .kp b{display:block;font:400 18pt/1.1 var(--disp);color:#a8701c}
+#report .kp span{font-size:8.5pt;color:#7a5a38}
+#report h3{font:400 15pt/1.2 var(--disp);color:#4a2a13;margin:6mm 0 3mm;display:flex;align-items:center;gap:3mm}
+#report h3::after{content:"";flex:1;height:.3mm;background:#e2cfa6}
+#report .wn{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:4mm;align-items:end}
+#report .wn div{border-radius:4mm;padding:4mm 2mm;text-align:center;border:.4mm solid #e2cfa6;background:#fbf4e6;break-inside:avoid}
+#report .wn .w1{order:2;background:linear-gradient(180deg,#4a2a13,#6b3f1a);border-color:#c9952f;color:#fff3d6;padding-block:6mm}
+#report .wn .w2{order:1}#report .wn .w3{order:3}
+#report .wn i{font-style:normal;display:inline-grid;place-items:center;width:10mm;height:10mm;border-radius:50%;font:400 15pt var(--disp);color:#2a1708;margin-bottom:1.5mm}
+#report .w1 i{background:#e2b04a}#report .w2 i{background:#cfc9bd}#report .w3 i{background:#c99366}
+#report .wn em{display:block;font-style:normal;font-size:8.5pt;opacity:.8}
+#report .wn strong{display:block;font-size:11.5pt;line-height:1.3;margin:1mm 0}
+#report .wn b{font:400 17pt var(--disp);color:#a8701c}#report .w1 b{color:#f6d488}
+#report table{width:100%;border-collapse:collapse;font-size:9.5pt}
+#report th{background:#4a2a13;color:#fff3d6;font-weight:700;padding:2mm 1.5mm;text-align:center;font-size:8.5pt}
+#report th:first-child{border-radius:0 2mm 0 0}#report th:last-child{border-radius:2mm 0 0 0}
+#report td{padding:1.8mm 1.5mm;border-bottom:.25mm solid #ecdcbc;text-align:center}
+#report td.g{text-align:right;font-weight:700}
+#report tr:nth-child(even) td{background:#fcf7ee}
+#report tr{break-inside:avoid}
+#report td.t{font-weight:700;color:#8a5a10;font-size:10.5pt}
+#report .rk{display:inline-grid;place-items:center;width:6.5mm;height:6.5mm;border-radius:1.8mm;background:#efe3c9;font-weight:700}
+#report .r1 .rk{background:#e2b04a}#report .r2 .rk{background:#cfc9bd}#report .r3 .rk{background:#c99366}
+#report .pb{height:2mm;background:#efe3c9;border-radius:1mm;overflow:hidden;min-width:14mm}#report .pb i{display:block;height:100%;background:#c9952f}
+#report .nt{font-size:9.5pt;margin:0 0 2mm;padding:2mm 3mm;border-inline-start:.8mm solid #c9952f;background:#fcf7ee;break-inside:avoid}
+#report .sg{display:grid;grid-template-columns:repeat(4,1fr);gap:5mm;margin-top:8mm;break-inside:avoid}
+#report .sg div{text-align:center;font-size:9pt;color:#7a5a38}
+#report .sg b{display:block;color:#2a1708;font-size:10pt;margin-bottom:9mm}
+#report .sg span{display:block;border-top:.3mm solid #b89a6c;padding-top:1.5mm}
+#report .ft{margin-top:6mm;padding-top:2.5mm;border-top:.3mm solid #e2cfa6;display:flex;justify-content:space-between;font-size:8.5pt;color:#9a7a55}
+#report .brk{break-before:page}
 footer{position:relative;max-width:820px;margin:10px auto 0}
 footer img{display:block;width:100%;height:auto;aspect-ratio:1055/363;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
 footer p{position:absolute;inset-inline:0;top:0;margin:0;text-align:center;font:400 18px var(--disp);color:var(--gold2)}
@@ -169,6 +218,7 @@ footer p{position:absolute;inset-inline:0;top:0;margin:0;text-align:center;font:
 <footer><p>#أطايب_واعد</p><img src="img/foot.jpg" alt="جلسة شعبية بدلة ونار في غضا عنيزة — واعد لجيل رائد" loading="lazy"></footer>
 <div id="toast" hidden></div>
 <div id="rv" hidden></div>
+<div id="report"></div>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -340,12 +390,42 @@ function drawRes(){
  ${fin.length?`<h2>الترتيب النهائي</h2><div class="tbl gb">${hd}${fin.map(rowHTML).join("")}</div><p class="muted">اضغط على أي مجموعة لعرض تفاصيل البنود وملاحظات المقيّمين. عند التعادل يتقدّم الأعلى في «الطعم والتنوع» ثم «التقديم والشكل».</p>`:""}
  ${pend.length?`<h2>قيد التقييم</h2><p class="muted" style="text-align:center;margin-top:-4px">تدخل الترتيب بعد ما يكمل المقيّمون الثلاثة تقييمها</p><div class="tbl gb">${hd}${pend.map(rowHTML).join("")}</div>`:""}
  ${!gs?`<div class="empty">لا توجد مجموعات بعد. أضفها من «الإعداد».</div>`:""}
- ${fin.length?`<div class="row"><button class="btn" id="copyRes">نسخ النتائج</button></div>`:""}`;
+ ${gs?`<div class="row"><button class="btn pri" id="pdf">تصدير PDF</button>${fin.length?`<button class="btn" id="copyRes">نسخ النتائج</button>`:""}</div><p class="muted">في نافذة الطباعة اختر «حفظ بتنسيق PDF». إذا فتحت الرابط من داخل واتساب، افتحه في المتصفح أولًا.</p>`:""}`;
  v.onclick=async e=>{
   const r=e.target.closest("[data-row]");if(r){openRow=openRow===r.dataset.row?"":r.dataset.row;drawRes();return}
   if(e.target.id==="reveal"){rvList=fin.slice(0,3).reverse();rvI=0;showRv()}
+  if(e.target.id==="pdf"){exportPdf();return}
   if(e.target.id==="copyRes"){const t="نتائج مسابقة شعبيات\n"+fin.map(x=>`${x.rank}. ${x.g.name} — ${x.total} من ${TOTAL*3}`).join("\n");try{await navigator.clipboard.writeText(t);toast("تم نسخ النتائج",1)}catch(x){toast("تعذّر النسخ")}}
  };
+}
+
+async function exportPdf(){
+ const {fin,pend}=results(),all=fin.concat(pend),M=TOTAL*3,gs=groups().length;
+ const now=new Date(),d1=now.toLocaleDateString("ar-SA-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"}),d2=now.toLocaleDateString("ar-SA-u-ca-gregory",{day:"numeric",month:"long",year:"numeric"}),tm=now.toLocaleTimeString("ar-SA",{hour:"numeric",minute:"2-digit"});
+ const pct=x=>ar(Math.round(x.total/M*100))+"٪";
+ const jcell=e=>e?ar(sum(e))+(full(e)?"":"*"):"—";
+ const top=fin.slice(0,3);
+ const notes=all.flatMap(x=>x.per.map((e,k)=>e&&e.note?`<p class="nt"><b>${esc(x.g.name)}</b> · ${esc(jName(k+1))}: ${esc(e.note)}</p>`:"")).join("");
+ $("report").innerHTML=`<div class="cv"><img src="img/top.jpg" alt=""></div>
+ <div class="ttl"><div><h1>تقرير نتائج مسابقة شعبيات</h1><p>مسابقة الأكلات الشتوية · لجنة أطايب للبرامج الاجتماعية · غضا عنيزة</p></div><div class="dt">${esc(d1)}<br>${esc(d2)}<br>${esc(tm)}</div></div>
+ <div class="kp"><div><b>${ar(gs)}</b><span>مجموعة مشاركة</span></div><div><b>${ar(fin.length)}</b><span>اكتمل تقييمها</span></div><div><b>${ar(3)}</b><span>مقيّمين</span></div><div><b>${ar(M)}</b><span>الدرجة العظمى</span></div></div>
+ ${top.length?`<h3>الفائزون</h3><div class="wn">${top.map((x,i)=>`<div class="w${i+1}"><i>${ar(x.rank)}</i><em>${PL[x.rank]||""}</em><strong>${esc(x.g.name)}</strong><b>${ar(x.total)}</b> <em>من ${ar(M)} · ${pct(x)}</em></div>`).join("")}</div>`:""}
+ <h3>الترتيب العام</h3>
+ <table><thead><tr><th>الترتيب</th><th>المجموعة</th>${JUDGES.map(n=>`<th>${esc(jName(n))}</th>`).join("")}<th>المجموع</th><th>النسبة</th></tr></thead><tbody>
+ ${all.map(x=>`<tr class="${x.rank&&x.rank<=3?"r"+x.rank:""}"><td>${x.rank?`<span class="rk">${ar(x.rank)}</span>`:"—"}</td><td class="g">${esc(x.g.name)}${x.done<3?` <small style="color:#a0522d;font-weight:400">(غير مكتمل)</small>`:""}</td>${x.per.map(e=>`<td>${jcell(e)}</td>`).join("")}<td class="t">${ar(x.total)}</td><td>${pct(x)}</td></tr>`).join("")}
+ </tbody></table>
+ ${pend.length?`<p style="font-size:8.5pt;color:#7a5a38;margin:2mm 0 0">المجموعات غير المكتملة لا تدخل الترتيب حتى يكمل المقيّمون الثلاثة تقييمها. (*) تقييم جزئي. عند التعادل يتقدّم الأعلى في «الطعم والتنوع» ثم «التقديم والشكل».</p>`:`<p style="font-size:8.5pt;color:#7a5a38;margin:2mm 0 0">عند التعادل يتقدّم الأعلى في «الطعم والتنوع» ثم «التقديم والشكل».</p>`}
+ <h3>تفصيل الدرجات حسب البنود <small style="font:400 9pt var(--body);color:#7a5a38">(مجموع المقيّمين الثلاثة، كل بند من ${ar(3*MAX)})</small></h3>
+ <table><thead><tr><th>المجموعة</th>${C.map(c=>`<th>${c[2]}</th>`).join("")}<th>المجموع</th></tr></thead><tbody>
+ ${all.filter(x=>x.per.some(e=>e)).map(x=>`<tr><td class="g">${esc(x.g.name)}</td>${x.crit.map(v=>`<td>${ar(v)}<div class="pb"><i style="width:${v/(3*MAX)*100}%"></i></div></td>`).join("")}<td class="t">${ar(x.total)}</td></tr>`).join("")}
+ </tbody></table>
+ ${notes?`<h3>ملاحظات المقيّمين</h3>${notes}`:""}
+ <div class="sg">${JUDGES.map(n=>`<div><b>${esc(jName(n))}</b><span>توقيع المقيّم ${AR[n]}</span></div>`).join("")}<div><b>&nbsp;</b><span>اعتماد رئيس اللجنة</span></div></div>
+ <div class="ft"><span>#أطايب_واعد · واعد لجيل رائد</span><span>صدر آليًا من نظام تقييم مسابقة شعبيات</span></div>`;
+ const im=$("report").querySelector("img");try{await im.decode()}catch(e){}
+ const old=document.title;document.title="نتائج مسابقة شعبيات";
+ try{window.print()}catch(e){toast("تعذّرت الطباعة في هذا المتصفح")}
+ setTimeout(()=>document.title=old,1500);
 }
 const PL={1:"المركز الأول",2:"المركز الثاني",3:"المركز الثالث"};
 function showRv(){
