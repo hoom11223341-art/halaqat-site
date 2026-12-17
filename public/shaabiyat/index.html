@@ -49,7 +49,7 @@ h2::after{background:linear-gradient(-90deg,transparent,var(--goldd))}
 .btn.big{min-height:58px;font:400 22px var(--disp);padding:0 28px;border-radius:18px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .in{min-height:48px;font-size:16px;border-radius:14px;padding:0 14px;width:100%}
-#toast{position:fixed;inset-inline:16px;bottom:18px;z-index:50;max-width:420px;margin:0 auto;padding:12px 16px;border-radius:14px;background:#4a2216;color:#ffe1d2;text-align:center;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#toast{position:fixed;inset-inline:16px;top:14px;z-index:50;max-width:420px;margin:0 auto;padding:12px 16px;border-radius:14px;background:#4a2216;color:#ffe1d2;text-align:center;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #toast.good{background:#3a5a22;color:#eaffd8}
 
 /* gate */
@@ -88,6 +88,9 @@ h2::after{background:linear-gradient(-90deg,transparent,var(--goldd))}
 .crit .t{flex:1;font-weight:700;font-size:17px;line-height:1.3}
 .crit .t span{display:block;font-size:13px;font-weight:400;color:var(--soft)}
 .crit .v{font:400 26px var(--disp);color:var(--gold2);white-space:nowrap}
+.crit.miss{background:linear-gradient(#3a1a10,#3a1a10) padding-box,linear-gradient(160deg,#ff9a7a,var(--red)) border-box;border-width:2.5px;animation:shk .45s}
+.crit.miss .t::after{content:"لم يُقيَّم بعد";display:block;font-size:13px;font-weight:700;color:#ffb39c}
+@keyframes shk{0%,100%{transform:none}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .crit.done .i{background:var(--gold);color:#2a1708;border-color:var(--gold2)}
 .nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
 .nums button{aspect-ratio:1;max-height:58px;width:100%;border-radius:50%;border:1.5px solid var(--line);background:radial-gradient(circle at 35% 30%,#4a3019,#2a190c);font-weight:700;font-size:19px;color:var(--ink);justify-self:center;transition:transform .12s}
@@ -474,7 +477,8 @@ function renderJudge(){
  $("form").onclick=e=>{
   const b=e.target.closest(".nums button");
   if(b){draft.s[+b.parentNode.dataset.i]=+b.dataset.n;queue();return}
-  if(e.target.id==="nextG"){const gs=groups(),i=gs.findIndex(x=>x.id===cur);const nx=gs.slice(i+1).concat(gs.slice(0,i)).find(g=>!full(ent(JN,g.id)))||gs[(i+1)%gs.length];if(nx){cur=nx.id;lset(SK+"_cur",cur);drawGroups();drawForm();$("form").scrollIntoView({behavior:"smooth"})}}
+  if(e.target.id==="nextG"){const miss=draft.s.map((v,i)=>v==null?i:-1).filter(i=>i>=0);if(miss.length){const el=$("cr"+miss[0]);el.scrollIntoView({behavior:"smooth",block:"center"});for(const i of miss){const c=$("cr"+i);c.classList.remove("miss");void c.offsetWidth;c.classList.add("miss")}toast(miss.length===1?"لم تقيّم بند «"+C[miss[0]][2]+"» — قيّمه قبل الانتقال":"باقي "+ar(miss.length)+" بنود لم تقيّمها — قيّمها قبل الانتقال");return}
+   const gs=groups(),i=gs.findIndex(x=>x.id===cur);const nx=gs.slice(i+1).concat(gs.slice(0,i)).find(g=>!full(ent(JN,g.id)))||gs[(i+1)%gs.length];if(nx){cur=nx.id;lset(SK+"_cur",cur);drawGroups();drawForm();$("form").scrollIntoView({behavior:"smooth"})}}
  };
  $("form").oninput=e=>{if(e.target.id==="note"){draft.note=e.target.value;queue(900)}};
  drawJudge("all");paintConn();
@@ -505,7 +509,7 @@ function drawForm(){
 }
 function updForm(){
  if(!draft||!$("tn"))return;
- draft.s.forEach((v,i)=>{$("cv"+i).textContent=v==null?"—":ar(v);$("cr"+i).classList.toggle("done",v!=null);for(const b of document.querySelectorAll(`.nums[data-i="${i}"] button`))b.classList.toggle("on",+b.dataset.n===v)});
+ draft.s.forEach((v,i)=>{$("cv"+i).textContent=v==null?"—":ar(v);$("cr"+i).classList.toggle("done",v!=null);if(v!=null)$("cr"+i).classList.remove("miss");for(const b of document.querySelectorAll(`.nums[data-i="${i}"] button`))b.classList.toggle("on",+b.dataset.n===v)});
  const done=draft.s.filter(x=>x!=null).length;
  $("tn").textContent=ar(sum(draft))+" / "+ar(TOTAL);
  $("tp").style.width=done/N*100+"%";
