@@ -109,6 +109,10 @@ textarea{width:100%;min-height:76px;font-size:16px;border-radius:16px;padding:12
 .gl span{flex:1;font-weight:700}
 .gl button{min-height:40px;border:0;border-radius:10px;background:transparent;color:var(--red);font-weight:700;padding:0 12px}
 .gl button.sure{background:var(--red);color:#fff}
+.imp{border-radius:18px;padding:14px;margin-top:14px;display:grid;gap:8px;justify-items:start}
+.imp p{margin:0}
+.gl small.mb{display:block;font-weight:400;font-size:13px;color:var(--soft);line-height:1.5;margin-top:2px}
+.fh p{margin:6px 0 0;font-size:14px;color:var(--soft)}
 .crl{display:grid;gap:6px;padding:0;margin:0;list-style:none;counter-reset:c}
 .crl li{counter-increment:c;display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700}
 .crl li::before{content:counter(c);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--card2);color:var(--gold2);font-size:14px}
@@ -362,13 +366,32 @@ function drawSetup(){
  if(!CFG){v.innerHTML=`<div class="empty">جارٍ تجهيز المسابقة…</div>`;return}
  v.innerHTML=`<h2>أسماء المقيّمين</h2>`+JUDGES.map(n=>`<div class="fld"><label for="jn${n}">المقيّم ${AR[n]}</label><input class="in gb" id="jn${n}" data-n="${n}" value="${esc(CFG.judges[n-1]||"")}" placeholder="اكتب اسم المقيّم"></div>`).join("")+
  `<h2>المجموعات المشاركة</h2><form id="addG" class="row"><input class="in gb" id="gName" style="flex:1;width:auto" placeholder="اسم المجموعة أو رقم الركن"><button class="btn pri">إضافة</button></form>
- <div class="gl">${groups().map(g=>`<div><span>${esc(g.name)}</span><button type="button" data-del="${esc(g.id)}">حذف</button></div>`).join("")||`<p class="muted">لم تُضف مجموعات بعد.</p>`}</div>
- <div class="row" style="margin-top:12px"><button class="btn" id="demo">إضافة ١٠ مجموعات تجريبية</button></div>
+ <div class="gl">${groups().map(g=>`<div><span>${esc(g.name)}${g.members?`<small class="mb">${esc(g.members)}</small>`:""}</span><button type="button" data-del="${esc(g.id)}">حذف</button></div>`).join("")||`<p class="muted">لم تُضف مجموعات بعد.</p>`}</div>
+ <div class="imp gb"><b>استيراد المجموعات من ملف التسجيل</b><p class="muted">اختر ملف Excel (ردود النموذج). يُقرأ عمود «لقب المجموعة» وعمود «أعضاء المجموعة»، والمكرر يُتجاهل.</p><label class="btn pri" for="xl">اختيار ملف Excel</label><input type="file" id="xl" accept=".xlsx,.xls,.csv" hidden></div>
+ <div class="row" style="margin-top:12px"><button class="btn" id="demo">إضافة ١٠ مجموعات تجريبية</button>${groups().some(g=>g.id[0]==="t")?`<button class="btn" id="clrDemo">حذف المجموعات التجريبية</button>`:""}</div>
  <h2>بنود التقييم</h2><ul class="crl">${C.map(c=>`<li>${c[0]}<span>${ar(MAX)}</span></li>`).join("")}</ul>`;
  for(const n of JUDGES)$("jn"+n).onchange=e=>{CFG.judges[n-1]=e.target.value.trim();saveCfg();toast("تم حفظ الاسم",1)};
  $("addG").onsubmit=e=>{e.preventDefault();const nm=$("gName").value.trim();if(!nm)return;CFG.groups.push({id:"g"+Date.now().toString(36)+b64(rnd(2)),name:nm});saveCfg();setTimeout(()=>$("gName")&&$("gName").focus(),0)};
+ $("xl").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)importXl(f)};
+ if($("clrDemo"))$("clrDemo").onclick=()=>{CFG.groups=CFG.groups.filter(g=>g.id[0]!=="t");saveCfg();toast("حُذفت المجموعات التجريبية",1)};
  $("demo").onclick=()=>{const s=Date.now().toString(36);for(let i=1;i<=10;i++)CFG.groups.push({id:"t"+s+i,name:"مجموعة "+ar(i)+" (تجريبية)"});saveCfg();toast("أُضيفت ١٠ مجموعات تجريبية",1)};
  v.querySelector(".gl").onclick=e=>{const b=e.target.closest("[data-del]");if(!b)return;if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="تأكيد الحذف؟";setTimeout(()=>{if(b.isConnected){b.classList.remove("sure");b.textContent="حذف"}},3500);return}CFG.groups=CFG.groups.filter(g=>g.id!==b.dataset.del);saveCfg()};
+}
+
+function loadXlsx(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=ok;sc.onerror=no;document.head.append(sc)})}
+const clean=v=>String(v??"").replace(/[\u200e\u200f\u202a-\u202e]/g,"").replace(/\s+/g," ").trim();
+async function importXl(f){
+ try{await loadXlsx()}catch(e){toast("تعذّر تحميل قارئ Excel، تأكد من الاتصال");return}
+ let rows;try{const wb=XLSX.read(await f.arrayBuffer(),{type:"array"});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:""})}catch(e){toast("تعذّرت قراءة الملف");return}
+ const hi=rows.findIndex(r=>r.some(c=>/لقب|اسم المجموعة|المجموعة/.test(String(c))));
+ if(hi<0){toast("لم أجد عمود «لقب المجموعة» في الملف");return}
+ const H=rows[hi].map(c=>String(c));
+ let ni=H.findIndex(c=>/لقب/.test(c));if(ni<0)ni=H.findIndex(c=>/المجموعة/.test(c)&&!/أعضاء|اعضاء/.test(c));
+ const mi=H.findIndex(c=>/أعضاء|اعضاء/.test(c));
+ const have=new Set(groups().map(g=>clean(g.name)));let n=0;const t=Date.now().toString(36);
+ rows.slice(hi+1).forEach((r,i)=>{const nm=clean(r[ni]);if(!nm||have.has(nm))return;have.add(nm);CFG.groups.push({id:"g"+t+"x"+i,name:nm,members:mi>=0?clean(r[mi]):""});n++});
+ if(!n){toast("لا توجد مجموعات جديدة في الملف");return}
+ saveCfg();toast("أُضيفت "+ar(n)+" مجموعة",1);
 }
 function results(){
  const r=groups().map(g=>{const per=JUDGES.map(n=>ent(n,g.id));const crit=C.map((_,i)=>per.reduce((a,e)=>a+(e&&typeof e.s?.[i]==="number"?e.s[i]:0),0));return{g,per,crit,total:per.reduce((a,e)=>a+sum(e),0),done:per.filter(full).length}});
@@ -475,7 +498,7 @@ function drawForm(){
  const f=$("form"),g=groups().find(x=>x.id===cur);
  if(!g){draft=null;f.innerHTML=groups().length?`<div class="empty" style="margin-top:18px">اختر مجموعة لتبدأ تقييمها.</div>`:"";return}
  loadDraft();
- f.innerHTML=`<div class="fh gb"><div>${esc(g.name)}</div></div>`+C.map((c,i)=>`<div class="crit gb" id="cr${i}"><div class="h"><span class="i">${ar(i+1)}</span><div class="t">${c[0]}${c[1]?`<span>${c[1]}</span>`:""}</div><span class="v" id="cv${i}"></span></div><div class="nums" data-i="${i}">${Array.from({length:MAX},(_,k)=>`<button data-n="${k+1}" aria-label="${k+1} من ${MAX}">${ar(k+1)}</button>`).join("")}</div></div>`).join("")+
+ f.innerHTML=`<div class="fh gb"><div>${esc(g.name)}</div>${g.members?`<p>${esc(g.members)}</p>`:""}</div>`+C.map((c,i)=>`<div class="crit gb" id="cr${i}"><div class="h"><span class="i">${ar(i+1)}</span><div class="t">${c[0]}${c[1]?`<span>${c[1]}</span>`:""}</div><span class="v" id="cv${i}"></span></div><div class="nums" data-i="${i}">${Array.from({length:MAX},(_,k)=>`<button data-n="${k+1}" aria-label="${k+1} من ${MAX}">${ar(k+1)}</button>`).join("")}</div></div>`).join("")+
  `<label for="note" class="lb">ملاحظة (اختياري)</label><textarea id="note" class="gb" placeholder="ملاحظة على المجموعة"></textarea>
  <div class="tot"><div class="n" id="tn"></div><div class="s"><span id="ts"></span><div class="pg"><i id="tp"></i></div></div><button id="nextG">التالية ›</button></div>`;
  $("note").value=draft.note;updForm();
