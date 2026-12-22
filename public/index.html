@@ -662,14 +662,16 @@ function vStudents(C){
   <select id="scur" aria-label="تصفية حسب المنهج">${curOpts(ui.cur)}</select>
   <select id="sst" aria-label="تصفية حسب الحالة"><option value="">كل الحالات</option>${STATUS.map(x=>`<option ${ui.status===x?'selected':''}>${x}</option>`).join('')}</select>
   <select id="srem" aria-label="تصفية حسب الاختبارات">${[['','كل الطلاب (الاختبارات)'],['left','المتبقي لهم اختبارات'],['sched','لهم موعد اختبار قادم'],['nodate','متبقٍّ بلا موعد'],['late','فات موعد اختبارهم'],['none','لم يُختبروا بعد'],['done','أتموا كل الاختبارات']].map(o=>`<option value="${o[0]}" ${ui.srem===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
-  ${canWrite?'<button class="btn" data-act="addStudent">+ إضافة طالب</button>':''}</div>
+  <button class="btn ghost" data-act="exportStudentsXlsx">⬇ تحميل الطلاب (Excel)</button>${canWrite?'<button class="btn" data-act="addStudent">+ إضافة طالب</button>':''}</div>
  <div class="tscroll"><table id="tbl"></table></div><p class="cnt" id="cnt" aria-live="polite"></p>
  <div style="margin-top:16px">${tplPanel('tpl-hst',C)}</div></section>`}
+let stuRows=[];
 function fillStudentsTable(C){
  const q=ui.q.trim(),h=+ui.halaqa>=0?C.halaqat[+ui.halaqa]:null;
  const today=todayISO(),remOk=s=>{const P=s.tests.filter(t=>!t.c);switch(ui.srem){case 'left':return P.length>0;case 'sched':return P.some(t=>t.d&&t.d>=today);case 'nodate':return P.some(t=>!t.d);case 'late':return P.some(t=>t.d&&t.d<today);case 'done':return s.tests.length>0&&!P.length;case 'none':return s.tests.length>0&&!s.tests.some(t=>t.c);default:return true}};
  const r=allStudents().filter(s=>(!h||s.halaqa===h.name)&&(!ui.status||s.status===ui.status)&&(!ui.cur||s.curriculum===+ui.cur)&&s.name.includes(q)&&remOk(s))
    .sort((a,b)=>a.halaqa.localeCompare(b.halaqa,'ar')||a.name.localeCompare(b.name,'ar'));
+ stuRows=r;
  const head='<thead><tr><th>#</th><th>الطالب</th><th>الحلقة</th><th>المعلم</th><th>المنهج</th><th>المستوى الحالي</th><th>نطاق المستوى</th><th>المنجز</th><th>المتبقي</th><th>متوسط الدرجات</th><th>الحالة</th></tr></thead>';
  $('tbl').innerHTML=head+'<tbody>'+(r.length?r.map((s,k)=>{const d=s.tests.filter(t=>t.c),n=s.tests.length,p=n?d.length/n:0,av=d.length?d.reduce((a,t)=>a+(t.g||0),0)/d.length:null;
   return `<tr><td>${k+1}</td><td class="l"><button class="lnk" data-act="openStudent" data-id="${esc(s.id)}">${esc(s.name)}</button></td><td>${esc(s.halaqa)}</td><td>${esc(teacherOf(C,s.halaqa))}</td><td>${ORD[s.curriculum-1]||s.curriculum}</td><td>${s.level}</td><td class="wrapc">${esc(rangeTxt(s.curriculum,s.level))}</td><td>${d.length}<span class="mini" aria-hidden="true"><i style="width:${(p*100).toFixed(0)}%"></i></span></td><td>${n-d.length}</td><td>${av==null?'—':pc(av)}</td><td><span class="pill ${s.status==='نشط'?'ok':s.status==='متخرج'?'':'warn'}">${esc(s.status)}</span></td></tr>`}).join(''):'<tr><td colspan="11" class="empty">لا يوجد طالب مطابق.</td></tr>')+'</tbody>';
@@ -1664,6 +1666,16 @@ acts.reportFailed=function(){const C=cfg(),r=failList(C),yr=iso=>dl(iso)+' '+iso
 
 /* ---------- الأحداث ---------- */
 acts.goFail=function(b){ui.xq='';ui.xc='';ui.xt='';ui.xh=(b&&b.dataset&&b.dataset.h!=null)?String(b.dataset.h):'-1';if(location.hash==='#failed')render();else location.hash='#failed'};
+acts.exportStudentsXlsx=function(){if(typeof XLSX==='undefined'){toast('تعذّر تحميل مكتبة الإكسل، أعد المحاولة',true);return}
+ const C=cfg(),today=todayISO(),r=stuRows.length?stuRows:allStudents();
+ const rows=[['#','اسم الطالب','الحلقة','المعلم','المنهج','المستوى الحالي','نطاق المستوى الحالي','عدد المستويات','المنجز','المتبقي','المجتاز','غير المجتاز','نسبة الإنجاز %','متوسط الدرجات %','التقدير','آخر اختبار','أقرب موعد','الحالة','جوال ولي الأمر','ملاحظات']];
+ r.forEach((s,k)=>{const d=s.tests.filter(t=>t.c),n=s.tests.length,ps=d.filter(t=>(t.g||0)>=.7).length,av=d.length?d.reduce((a,t)=>a+(t.g||0),0)/d.length:null;
+  const ld=d.map(t=>t.d).filter(Boolean).sort().pop()||'',nx=s.tests.filter(t=>!t.c&&t.d&&t.d>=today).map(t=>t.d).sort()[0]||'';
+  rows.push([k+1,s.name,s.halaqa,teacherOf(C,s.halaqa),ORD[s.curriculum-1]||s.curriculum,s.level,rangeTxt(s.curriculum,s.level),n,d.length,n-d.length,ps,d.length-ps+s.tests.filter(isExp).length,n?Math.round(d.length/n*1000)/10:0,av==null?'':Math.round(av*1000)/10,av==null?'':label(av),ld,nx,s.status,s.phone?'0'+String(s.phone).replace(/^966/,''):'',s.notes||''])});
+ const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[5,30,20,20,9,9,34,9,8,8,8,9,11,12,10,12,12,9,14,30].map(w=>({wch:w}));ws['!views']=[{RTL:true}];
+ ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length-1,c:rows[0].length-1}})};
+ const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'الطلاب');
+ try{const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'}),blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='students-'+today+'.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);toast(`تم تحميل ${r.length} طالبًا`)}catch(e){toast('تعذّر إنشاء ملف الإكسل',true)}};
 acts.goRem=function(b){ui.rf='';ui.rq='';ui.rc='';ui.rh=(b&&b.dataset&&b.dataset.h!=null)?String(b.dataset.h):'-1';if(location.hash==='#remaining')render();else location.hash='#remaining'};
 acts.goStu=function(b){ui.srem=b.dataset.f||'';ui.status='نشط';ui.halaqa='-1';ui.cur='';ui.q='';if(location.hash==='#students')render();else location.hash='#students'};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&acts[b.dataset.act]){e.preventDefault();acts[b.dataset.act](b)}});
